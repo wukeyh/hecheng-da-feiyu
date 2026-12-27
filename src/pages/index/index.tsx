@@ -361,7 +361,6 @@ export default function Index() {
             <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} · 合成 {ui.merges} 次</Text>
             <Text className="fish-result-detail">最高 Combo · {ui.maxCombo} · 投放 {ui.totalDrops} 次</Text>
             <Text className="fish-result-detail">合成基础分 · {ui.mergeScore} · 连锁奖励 · {ui.comboBonus}</Text>
-            <Text className="fish-result-detail">同情分 · {ui.sympathyScore}</Text>
           </View>
         ) : null}
       </View>

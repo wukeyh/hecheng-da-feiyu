@@ -30,7 +30,6 @@ export type GameModel = {
   maxCombo: number
   mergeScore: number
   comboBonus: number
-  sympathyScore: number
   gameOverReason: GameOverReason
   goalReached: boolean
   goalPromptVisible: boolean
@@ -45,7 +44,7 @@ export type GameModel = {
   viewportHeight: number
 }
 
-export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'mergeScore' | 'comboBonus' | 'sympathyScore' | 'totalDrops' | 'merges' | 'gameOverReason' | 'goalReached' | 'goalPromptVisible' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
+export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'mergeScore' | 'comboBonus' | 'totalDrops' | 'merges' | 'gameOverReason' | 'goalReached' | 'goalPromptVisible' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
 export const LOGICAL_HEIGHT = 620
@@ -86,7 +85,7 @@ const randomNextLevel = (elapsedMs: number) => {
 export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): GameModel => ({
   fish: [], currentLevel: 0, nextLevel: randomNextLevel(0), score: 0, maxLevel: 0, combo: 0,
   dangerMs: 0, settlingMs: 0, lastMergeAt: -99999, timeMs: 0, totalDrops: 0, merges: 0,
-  maxCombo: 0, mergeScore: 0, comboBonus: 0, sympathyScore: 0, gameOverReason: null,
+  maxCombo: 0, mergeScore: 0, comboBonus: 0, gameOverReason: null,
   goalReached: false, goalPromptVisible: false,
   aimX: (TANK.left + TANK.right) / 2, status: 'ready', effectText: '拖动瞄准，松手投放', effectUntil: 0,
   mergeFlashMs: 0, mergeLevel: 0, mergeX: LOGICAL_WIDTH / 2, mergeY: viewportHeight / 2,
@@ -95,7 +94,7 @@ export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): Game
 
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
   score: game.score, maxLevel: game.maxLevel, combo: game.combo, maxCombo: game.maxCombo,
-  mergeScore: game.mergeScore, comboBonus: game.comboBonus, sympathyScore: game.sympathyScore,
+  mergeScore: game.mergeScore, comboBonus: game.comboBonus,
   totalDrops: game.totalDrops, merges: game.merges, gameOverReason: game.gameOverReason,
   goalReached: game.goalReached, goalPromptVisible: game.goalPromptVisible, status: game.status,
   currentLevel: game.currentLevel, nextLevel: game.nextLevel, dangerMs: game.dangerMs,
@@ -122,17 +121,8 @@ export const resumeGame = (game: GameModel) => {
 
 export const togglePause = (game: GameModel) => game.status === 'paused' ? resumeGame(game) : pauseGame(game)
 
-const calculateSympathyScore = (game: GameModel) => {
-  const dangerLine = dangerLineForHeight(game.viewportHeight)
-  return game.fish
-    .filter((fish) => fish.y - fishRadius(fish.level) <= dangerLine)
-    .reduce((total, fish) => total + fishScore(fish.level), 0)
-}
-
 const finalizeGame = (game: GameModel, reason: Exclude<GameOverReason, null>) => {
   if (game.status === 'gameover') return false
-  game.sympathyScore = calculateSympathyScore(game)
-  game.score += game.sympathyScore
   game.gameOverReason = reason
   game.goalPromptVisible = false
   game.status = 'gameover'
