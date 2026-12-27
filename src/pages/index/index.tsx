@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-imports -- Canvas stage needs scoped responsive SCSS. */
 import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
-import { Canvas, Text, View } from '@tarojs/components'
+import { Canvas, Image, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
 import { FAT_FISH_LEVEL_URLS } from '@/lib/fat-fish-assets'
@@ -172,7 +172,7 @@ export default function Index() {
       <CustomNavSpace />
       <View className="fish-header">
         <View className="fish-header-copy">
-          <Text className="fish-kicker">鲸鱼娘成长卡</Text>
+          <View className="fish-kicker"><View className="fish-kicker-dot" /><Text>鲸鱼娘成长卡</Text></View>
           <Text className="fish-title">合成大肥鱼</Text>
           <Text className="fish-subtitle">把小鲸娘一路合成到大肥鱼</Text>
         </View>
@@ -210,24 +210,23 @@ export default function Index() {
 
       <View className="fish-control-row">
         <View className="fish-next-box">
-          <Text className="fish-next-label">下一条</Text>
-          <Text className="fish-next-name">{nextFishName}</Text>
-          <Text className="fish-next-level">LV.{ui.nextLevel + 1}</Text>
+          <Image className="fish-next-thumb" src={FAT_FISH_LEVEL_URLS[ui.nextLevel]} mode="aspectFit" />
+          <View className="fish-next-copy">
+            <Text className="fish-next-label">下一条</Text>
+            <Text className="fish-next-name">{nextFishName}</Text>
+            <Text className="fish-next-level">LV.{ui.nextLevel + 1}</Text>
+          </View>
         </View>
         <View className="fish-action-copy">
-          <Text className="fish-current-name">当前 · {currentFishName}</Text>
+          <View className="fish-current-name"><View className="fish-status-dot" /><Text>当前 · {currentFishName}</Text></View>
           <Text className="fish-action-hint">{settling ? '鱼群正在稳定…' : ui.status === 'gameover' ? '再来一局，继续合成' : '拖动瞄准，松手投放'}</Text>
         </View>
-        <View className="fish-gallery-button"><Text>鲸鱼娘图鉴</Text></View>
+        <View className="fish-gallery-button"><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
         {ui.status === 'gameover' && (
           <View className="fish-restart-button" onClick={restart}><Text>再来一局</Text></View>
         )}
       </View>
 
-      <View className="fish-footer-note">
-        <Text>同级鱼相撞会升级</Text>
-        <Text>危险线停留超过 1.5 秒会结束</Text>
-      </View>
     </View>
   )
 }

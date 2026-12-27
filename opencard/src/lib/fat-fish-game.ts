@@ -481,16 +481,4 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
     ctx.textAlign = 'left'
     ctx.globalAlpha = 1
   }
-  ctx.fillStyle = 'rgba(47,79,145,0.72)'
-  ctx.font = '500 11px sans-serif'
-  ctx.textAlign = 'center'
-  const hint = game.status === 'gameover' ? '成长场满了，点击下方重新开始' : game.settlingMs > 0 ? '鱼群正在稳定…' : '拖动瞄准，松手投放'
-  ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
-  ctx.textAlign = 'left'
 }
-
-
-
-
-
-

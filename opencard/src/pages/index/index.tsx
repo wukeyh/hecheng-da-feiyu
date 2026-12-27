@@ -1,5 +1,5 @@
 import { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
-import { Canvas, Text, View } from '@tarojs/components'
+import { Canvas, Image, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
 import { FAT_FISH_LEVEL_URLS } from '../../lib/fat-fish-assets'
@@ -120,13 +120,15 @@ export default function IndexPage() {
     <View className="widget-root">
       <View className="card-game-root">
         <View className="card-game-topline">
-          <View>
-            <Text className="card-game-kicker">鲸鱼娘成长卡</Text>
+          <View className="card-game-header-copy">
+            <View className="card-game-kicker"><View className="card-game-kicker-dot" /><Text>鲸鱼娘成长卡</Text></View>
             <Text className="card-game-title">合成大肥鱼</Text>
+            <Text className="card-game-subtitle">把小鲸娘一路合成到大肥鱼</Text>
           </View>
           <View className="card-game-score">
-            <Text className="card-game-score-label">本局</Text>
+            <Text className="card-game-score-label">本局分数</Text>
             <Text className="card-game-score-value">{ui.score}</Text>
+            <Text className="card-game-score-best">最高 {highScore}</Text>
           </View>
         </View>
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
@@ -142,11 +144,19 @@ export default function IndexPage() {
           ) : null}
         </View>
         <View className="card-game-bottomline">
-          <View>
-            <Text className="card-game-next-label">下一条 {fishName(ui.nextLevel)}</Text>
-          <Text className="card-game-hint">{ui.settlingMs > 0 ? '鱼群正在稳定…' : ui.status === 'gameover' ? '重新开始挑战' : '点击成长场落点投放'}</Text>
+          <View className="card-game-next-box">
+            <Image className="card-game-next-thumb" src={FAT_FISH_LEVEL_URLS[ui.nextLevel]} mode="aspectFit" />
+            <View className="card-game-next-copy">
+              <Text className="card-game-next-label">下一条</Text>
+              <Text className="card-game-next-name">{fishName(ui.nextLevel)}</Text>
+              <Text className="card-game-next-level">LV.{ui.nextLevel + 1}</Text>
+            </View>
           </View>
-          <Text className="card-game-combo">{ui.combo > 1 ? `连锁 ×${ui.combo}` : '同级相撞会升级'}</Text>
+          <View className="card-game-status">
+            <View className="card-game-status-title"><View className="card-game-status-dot" /><Text>当前 · {fishName(ui.currentLevel)}</Text></View>
+            <Text className="card-game-hint">{ui.settlingMs > 0 ? '鱼群正在稳定…' : ui.status === 'gameover' ? '重新开始挑战' : '点击成长场落点投放'}</Text>
+          </View>
+          <View className="card-game-gallery"><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
         </View>
       </View>
     </View>
