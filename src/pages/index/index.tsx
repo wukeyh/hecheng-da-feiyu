@@ -338,9 +338,13 @@ export default function Index() {
         ) : null}
         {ui.status === 'paused' && !ui.goalPromptVisible ? (
           <View className="fish-pause-panel">
-            <Text className="fish-pause-title">游戏已暂停</Text>
-            <Text className="fish-pause-detail">当前进度已保留，继续后可以接着投放</Text>
-            <View className="fish-pause-resume" onClick={handlePauseToggle}><Text>继续游戏</Text></View>
+            <View className="fish-pause-card">
+              <View className="fish-pause-symbol"><Text>Ⅱ</Text></View>
+              <Text className="fish-pause-title">游戏已暂停</Text>
+              <Text className="fish-pause-detail">本局进度已保留</Text>
+              <Text className="fish-pause-score">当前分数 {ui.score}</Text>
+              <View className="fish-pause-resume" onClick={handlePauseToggle}><Text>继续游戏</Text></View>
+            </View>
           </View>
         ) : null}
         {ui.goalPromptVisible ? (

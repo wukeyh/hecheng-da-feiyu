@@ -403,13 +403,16 @@ page {
   top: 14px;
   right: 14px;
   z-index: 3;
-  min-width: 54px;
-  padding: 8px 12px;
-  border: 1px solid rgba(44, 84, 143, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.54);
   border-radius: 999px;
-  color: #2f5592;
-  background: rgba(255, 247, 234, 0.92);
-  box-shadow: 0 4px 10px rgba(41, 82, 132, 0.12);
+  color: #fff7ea;
+  background: rgba(47, 85, 146, 0.82);
+  box-shadow: 0 5px 14px rgba(23, 59, 103, 0.2);
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
@@ -418,20 +421,43 @@ page {
 
 .fish-pause-panel {
   position: absolute;
-  inset: 50% 22px auto;
+  inset: 0;
   z-index: 4;
   display: flex;
   align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(23, 59, 103, 0.22);
+}
+
+.fish-pause-card {
+  display: flex;
+  align-items: center;
   flex-direction: column;
-  gap: 9px;
-  padding: 22px 18px 18px;
-  transform: translateY(-50%);
-  border: 2px solid #2f5592;
-  border-radius: 20px;
+  gap: 8px;
+  width: min(100%, 286px);
+  padding: 24px 20px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  border-radius: 24px;
   color: #173b67;
-  background: rgba(255, 247, 234, 0.97);
-  box-shadow: 0 12px 28px rgba(41, 82, 132, 0.24);
+  background: rgba(255, 248, 236, 0.98);
+  box-shadow: 0 16px 36px rgba(23, 59, 103, 0.24), inset 0 0 0 3px rgba(255, 255, 255, 0.42);
   text-align: center;
+}
+
+.fish-pause-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  color: #fff7ea;
+  background: #2f5592;
+  box-shadow: 0 6px 12px rgba(47, 85, 146, 0.22);
+  font-size: 17px;
+  font-weight: 900;
 }
 
 .fish-pause-title {
@@ -442,6 +468,12 @@ page {
 .fish-pause-detail {
   color: rgba(23, 59, 103, 0.66);
   font-size: 12px;
+}
+
+.fish-pause-score {
+  color: #ec9851;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .fish-pause-resume {
