@@ -1,4 +1,7 @@
-﻿export type GameStatus = 'ready' | 'playing' | 'gameover'
+﻿import { COMBO_WINDOW_MS, DANGER_GRACE_MS, DROP_WEIGHT_PHASES, FISH_LEVELS, MAX_LEVEL, SETTLING_WINDOW_MS, clampFishLevel } from './fat-fish-config'
+
+export { MAX_LEVEL } from './fat-fish-config'
+export type GameStatus = 'ready' | 'playing' | 'gameover'
 
 export type Fish = {
   id: number
@@ -35,41 +38,28 @@ export const LOGICAL_WIDTH = 360
 export const LOGICAL_HEIGHT = 500
 export const TANK = { left: 16, top: 18, right: 344, bottom: 470 }
 export const DANGER_LINE = 88
-export const MAX_LEVEL = 7
-
-const FISH_RADIUS = [13, 17, 22, 28, 35, 43, 53, 65]
-const FISH_NAMES = ['鱼苗', '河豚', '金鱼', '锦鲤', '灯笼鱼', '翻车鱼', '鲨鱼', '大肥鱼']
-const FISH_COLORS = ['#7AD8ED', '#77B8E8', '#FFB65C', '#F56E70', '#B183E7', '#F4A261', '#3973B9', '#2E5F9B']
-const FISH_ACCENTS = ['#D4F7F7', '#BFE5FF', '#FFE7A3', '#FFD1D2', '#E8D4FF', '#FFE0AD', '#A5D5FA', '#D7F3FF']
-const BASE_SCORE = [2, 5, 12, 25, 55, 110, 220, 500]
+const FISH_RADIUS = FISH_LEVELS.map((level) => level.radius)
 let nextFishId = 1
 
-export const fishName = (level: number) => FISH_NAMES[Math.max(0, Math.min(MAX_LEVEL, level))]
-export const fishRadius = (level: number) => FISH_RADIUS[Math.max(0, Math.min(MAX_LEVEL, level))]
-export const fishColor = (level: number) => FISH_COLORS[Math.max(0, Math.min(MAX_LEVEL, level))]
-export const fishAccent = (level: number) => FISH_ACCENTS[Math.max(0, Math.min(MAX_LEVEL, level))]
+export const fishName = (level: number) => FISH_LEVELS[clampFishLevel(level)].name
+export const fishRadius = (level: number) => FISH_LEVELS[clampFishLevel(level)].radius
+export const fishColor = (level: number) => FISH_LEVELS[clampFishLevel(level)].color
+export const fishAccent = (level: number) => FISH_LEVELS[clampFishLevel(level)].accent
+export const fishScore = (level: number) => FISH_LEVELS[clampFishLevel(level)].score
+
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
 const randomNextLevel = (elapsedMs: number) => {
-  const phase = Math.min(2, Math.floor(elapsedMs / 30000))
+  const phase = Math.min(DROP_WEIGHT_PHASES.length - 1, Math.floor(elapsedMs / 30000))
   const roll = Math.random()
-  if (phase === 0) {
-    if (roll < 0.54) return 0
-    if (roll < 0.87) return 1
-    if (roll < 0.98) return 2
-    return 3
+  const weights = DROP_WEIGHT_PHASES[phase]
+  let cumulative = 0
+  for (let level = 0; level < weights.length; level += 1) {
+    cumulative += weights[level]
+    if (roll < cumulative) return level
   }
-  if (phase === 1) {
-    if (roll < 0.40) return 0
-    if (roll < 0.75) return 1
-    if (roll < 0.94) return 2
-    return 3
-  }
-  if (roll < 0.28) return 0
-  if (roll < 0.62) return 1
-  if (roll < 0.90) return 2
-  return 3
+  return 0
 }
 
 export const createGame = (highScore = 0): GameModel => ({
@@ -96,7 +86,7 @@ export const dropCurrentFish = (game: GameModel) => {
   const radius = fishRadius(game.currentLevel)
   game.fish.push({ id: nextFishId++, level: game.currentLevel, x: clamp(game.aimX, TANK.left + radius, TANK.right - radius), y: TANK.top + radius + 5, vx: 0, vy: 20, rotation: 0 })
   game.status = 'playing'
-  game.settlingMs = 300
+  game.settlingMs = SETTLING_WINDOW_MS
   game.totalDrops += 1
   game.currentLevel = game.nextLevel
   game.nextLevel = randomNextLevel(game.timeMs)
@@ -147,10 +137,10 @@ const mergePair = (game: GameModel, a: Fish, b: Fish) => {
   game.fish.push(merged)
   game.merges += 1
   game.maxLevel = Math.max(game.maxLevel, level)
-  game.combo = game.timeMs - game.lastMergeAt < 2200 ? game.combo + 1 : 1
+  game.combo = game.timeMs - game.lastMergeAt < COMBO_WINDOW_MS ? game.combo + 1 : 1
   game.lastMergeAt = game.timeMs
-  game.score += BASE_SCORE[level] * game.combo
-  game.effectText = game.combo > 1 ? `连锁 ×${game.combo}` : `${fishName(level)} 合成成功`
+  game.score += fishScore(level) * game.combo
+  game.effectText = level === MAX_LEVEL ? '大肥鱼诞生！' : game.combo > 1 ? '连锁 ×' + game.combo : fishName(level) + ' 合成成功'
   game.effectUntil = game.timeMs + 950
 }
 
@@ -197,9 +187,12 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
     resolveBoundary(fish)
   })
   resolveCollisions(game)
-  const inDanger = game.fish.some((fish) => fish.y - fishRadius(fish.level) <= DANGER_LINE)
+  const inDanger = game.settlingMs <= 0 && game.fish.some((fish) => {
+    const settled = fish.vy > -40 && Math.abs(fish.vy) < 42
+    return settled && fish.y - fishRadius(fish.level) <= DANGER_LINE
+  })
   game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
-  if (game.dangerMs >= 1500 && game.fish.length > 0) {
+  if (inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
     game.status = 'gameover'
     game.effectText = '水箱满了'
     game.effectUntil = game.timeMs + 1800
@@ -401,3 +394,6 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
   ctx.textAlign = 'left'
 }
+
+
+
