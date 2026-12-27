@@ -355,9 +355,15 @@ const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   }
   ctx.restore()
 }
-const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
-  ctx.fillStyle = '#DDF6FF'
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel, background: any = null) => {
+  if (background) {
+    ctx.drawImage(background, 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+    ctx.fillStyle = 'rgba(255,247,234,0.10)'
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+  } else {
+    ctx.fillStyle = '#DDF6FF'
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+  }
   ctx.fillStyle = 'rgba(255,247,234,0.74)'
   ctx.beginPath()
   ctx.moveTo(0, 0)
@@ -396,11 +402,11 @@ const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
 
-export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null) => {
+export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null, background: any = null) => {
   ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
-  drawBackground(ctx, game)
+  drawBackground(ctx, game, background)
   roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
-  ctx.fillStyle = '#FFF7EA'
+  ctx.fillStyle = 'rgba(255,247,234,0.68)'
   ctx.fill()
   ctx.strokeStyle = '#2F4F91'
   ctx.lineWidth = 3
@@ -409,7 +415,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.save()
   roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
   ctx.clip()
-  ctx.fillStyle = 'rgba(189,238,255,0.72)'
+  ctx.fillStyle = 'rgba(189,238,255,0.58)'
   ctx.fillRect(TANK.left, TANK.top, TANK.right - TANK.left, 56)
   ctx.fillStyle = 'rgba(141,230,240,0.28)'
   ctx.beginPath()

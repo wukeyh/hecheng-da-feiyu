@@ -3,7 +3,7 @@ import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Image, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
-import { FAT_FISH_LEVEL_URLS } from '@/lib/fat-fish-assets'
+import { FAT_FISH_LEVEL_URLS, FAT_FISH_PLAYFIELD_BG_URL } from '@/lib/fat-fish-assets'
 
 import { getPointerPoint } from '@/lib/pointer'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '@/lib/canvas-game'
@@ -44,6 +44,7 @@ export default function Index() {
   const hiddenRef = useRef(false)
   const loopRef = useRef<(() => void) | null>(null)
   const spriteRef = useRef<any>(null)
+  const backgroundRef = useRef<any>(null)
   const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed } = useCanvas2D({
     canvasId: CANVAS_ID,
     logicalWidth: LOGICAL_WIDTH,
@@ -70,7 +71,7 @@ export default function Index() {
     if (!point || !ctx) return
     const canvasPoint = toCanvasPoint(point, canvasRectRef.current, LOGICAL_WIDTH, LOGICAL_HEIGHT)
     setAim(gameRef.current, canvasPoint.x)
-    drawGame(ctx, gameRef.current, spriteRef.current)
+    drawGame(ctx, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [canvasRectRef, ctxRef])
 
   const handleTouchStart = useCallback((event: any) => {
@@ -93,7 +94,7 @@ export default function Index() {
     gameRef.current = createGame(highScore)
     lastFrameRef.current = 0
     refreshUi()
-    if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current)
+    if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [ctxRef, highScore, refreshUi])
 
   useDidHide(() => {
@@ -133,11 +134,12 @@ export default function Index() {
       image.onerror = () => resolve(null)
       image.src = typeof asset === 'string' ? asset : asset?.default || asset
     })
-    Promise.all(FAT_FISH_LEVEL_URLS.map(loadSprite)).then((sprites) => {
+    Promise.all([loadSprite(FAT_FISH_PLAYFIELD_BG_URL), ...FAT_FISH_LEVEL_URLS.map(loadSprite)]).then(([background, ...sprites]) => {
       if (cancelled) return
       const readySprites = sprites.every(Boolean) ? sprites : null
+      backgroundRef.current = background
       spriteRef.current = readySprites
-      drawGame(ctx, gameRef.current, readySprites)
+      drawGame(ctx, gameRef.current, readySprites, background)
     })
 
     const loop = (timestamp = 0) => {
@@ -146,7 +148,7 @@ export default function Index() {
       const delta = Math.min(32, timestamp - previous || 16)
       lastFrameRef.current = timestamp
       updateGame(gameRef.current, delta)
-      drawGame(ctx, gameRef.current, spriteRef.current)
+      drawGame(ctx, gameRef.current, spriteRef.current, backgroundRef.current)
       if (timestamp - lastUiRef.current > 90 || gameRef.current.status === 'gameover') {
         lastUiRef.current = timestamp
         refreshUi()
@@ -154,7 +156,7 @@ export default function Index() {
       scheduleNextFrame(loop)
     }
     loopRef.current = () => loop(0)
-    drawGame(ctx, gameRef.current)
+    drawGame(ctx, gameRef.current, null, backgroundRef.current)
     scheduleNextFrame(loop)
     return () => {
       cancelled = true

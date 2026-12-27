@@ -12,9 +12,9 @@
   overflow: hidden;
   color: #203967;
   background-color: #e8f8ff;
-  background-image: linear-gradient(rgba(232, 248, 255, 0.86), rgba(255, 247, 234, 0.94)), url('../../assets/fat-fish/fat-fish-card-bg-v2.jpg');
+  background-image: linear-gradient(rgba(232, 248, 255, 0.52), rgba(255, 247, 234, 0.64)), url('../../assets/fat-fish/fat-fish-card-bg-generated-v2.jpg');
   background-position: center top;
-  background-size: cover;
+  background-size: 100% 100%;
   border: 2px solid rgba(47, 79, 145, 0.22);
   border-radius: 12px;
   box-shadow: 0 10px 22px rgba(47, 79, 145, 0.14), inset 0 0 0 3px rgba(255, 255, 255, 0.58);
@@ -31,11 +31,12 @@
 }
 
 .card-game-topline {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px;
   align-items: center;
-  justify-content: space-between;
+  column-gap: 10px;
   min-width: 0;
-  padding: 0 8px 5px;
+  padding: 0 12px 5px 10px;
   border-bottom: 2px dashed rgba(47, 79, 145, 0.24);
 }
 
@@ -59,14 +60,17 @@
   display: block;
   margin-top: 2px;
   color: #203967;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
 }
 
 .card-game-score {
   flex: 0 0 auto;
-  min-width: 58px;
+  width: 58px;
+  min-width: 0;
+  justify-self: end;
+  margin-right: 2px;
   padding: 5px 8px 4px;
   border: 2px solid rgba(47, 79, 145, 0.28);
   border-radius: 13px;
@@ -182,7 +186,7 @@
 }
 
 .card-game-topline {
-  padding-right: 6px;
+  padding-right: 12px;
 }
 
 .card-game-header-copy {

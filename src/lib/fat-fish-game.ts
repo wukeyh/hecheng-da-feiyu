@@ -366,10 +366,16 @@ const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   }
   ctx.restore()
 }
-const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
+const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel, background: any = null) => {
   const height = game.viewportHeight
-  ctx.fillStyle = '#DDF6FF'
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, height)
+  if (background) {
+    ctx.drawImage(background, 0, 0, LOGICAL_WIDTH, height)
+    ctx.fillStyle = 'rgba(255,247,234,0.10)'
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, height)
+  } else {
+    ctx.fillStyle = '#DDF6FF'
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, height)
+  }
   ctx.fillStyle = 'rgba(255,247,234,0.74)'
   ctx.beginPath()
   ctx.moveTo(0, 0)
@@ -411,13 +417,13 @@ const drawShowcaseFish = (ctx: CanvasRenderingContext2D, game: GameModel, sprite
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
 
-export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null) => {
+export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null, background: any = null) => {
   const tank = tankForHeight(game.viewportHeight)
   const dangerLine = dangerLineForHeight(game.viewportHeight)
   ctx.clearRect(0, 0, LOGICAL_WIDTH, game.viewportHeight)
-  drawBackground(ctx, game)
+  drawBackground(ctx, game, background)
   roundRect(ctx, tank.left, tank.top, tank.right - tank.left, tank.bottom - tank.top, 26)
-  ctx.fillStyle = '#FFF7EA'
+  ctx.fillStyle = 'rgba(255,247,234,0.68)'
   ctx.fill()
   ctx.strokeStyle = '#2F4F91'
   ctx.lineWidth = 3
@@ -426,7 +432,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.save()
   roundRect(ctx, tank.left, tank.top, tank.right - tank.left, tank.bottom - tank.top, 26)
   ctx.clip()
-  ctx.fillStyle = 'rgba(189,238,255,0.72)'
+  ctx.fillStyle = 'rgba(189,238,255,0.58)'
   ctx.fillRect(tank.left, tank.top, tank.right - tank.left, Math.min(56, tank.bottom - tank.top))
   ctx.fillStyle = 'rgba(141,230,240,0.28)'
   ctx.beginPath()
