@@ -80,6 +80,7 @@ export default function IndexPage() {
     canvas.height = LOGICAL_HEIGHT * pixelRatio
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     const sprite = canvas.createImage?.()
+      || ((globalThis as any).Image ? new (globalThis as any).Image() : null)
     if (sprite) {
       sprite.onload = () => {
         spriteRef.current = sprite
