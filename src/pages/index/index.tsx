@@ -195,7 +195,7 @@ export default function Index() {
   }, [ctxRef, highScore, refreshUi])
 
   useEffect(() => {
-    const runtimeWindow = (globalThis as any).window
+    const runtimeWindow = typeof window !== 'undefined' ? window : null
     if (!runtimeWindow?.addEventListener) return undefined
     const handleKeyDown = (event: any) => {
       if (event?.key === ' ' || event?.key === 'Enter') {
@@ -241,8 +241,9 @@ export default function Index() {
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
     const loadSprite = (asset: any) => new Promise<any>((resolve) => {
+      const runtimeGlobal = typeof globalThis !== 'undefined' ? (globalThis as any) : null
       const image = canvas.createImage?.()
-        || ((globalThis as any).Image ? new (globalThis as any).Image() : null)
+        || (runtimeGlobal?.Image ? new runtimeGlobal.Image() : null)
       if (!image) {
         resolve(null)
         return
