@@ -29,10 +29,6 @@ export type GameModel = {
   merges: number
   maxCombo: number
   gameOverReason: GameOverReason
-  bubbleCharges: number
-  bubbleMs: number
-  freezeCharges: number
-  freezeMs: number
   aimX: number
   status: GameStatus
   effectText: string
@@ -44,7 +40,7 @@ export type GameModel = {
   viewportHeight: number
 }
 
-export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'totalDrops' | 'merges' | 'gameOverReason' | 'bubbleCharges' | 'bubbleMs' | 'freezeCharges' | 'freezeMs' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
+export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'totalDrops' | 'merges' | 'gameOverReason' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
 export const LOGICAL_HEIGHT = 620
@@ -58,8 +54,6 @@ export const tankForHeight = (height: number) => ({
 export const dangerLineForHeight = (height: number) => Math.round(height * 0.176)
 export const TANK = tankForHeight(LOGICAL_HEIGHT)
 export const DANGER_LINE = dangerLineForHeight(LOGICAL_HEIGHT)
-export const BUBBLE_SHIELD_DURATION_MS = 3000
-export const FREEZE_FLOW_DURATION_MS = 2000
 const FISH_RADIUS = FISH_LEVELS.map((level) => level.radius)
 let nextFishId = 1
 
@@ -87,7 +81,7 @@ const randomNextLevel = (elapsedMs: number) => {
 export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): GameModel => ({
   fish: [], currentLevel: 0, nextLevel: randomNextLevel(0), score: 0, maxLevel: 0, combo: 0,
   dangerMs: 0, settlingMs: 0, lastMergeAt: -99999, timeMs: 0, totalDrops: 0, merges: 0,
-  maxCombo: 0, gameOverReason: null, bubbleCharges: 1, bubbleMs: 0, freezeCharges: 1, freezeMs: 0,
+  maxCombo: 0, gameOverReason: null,
   aimX: (TANK.left + TANK.right) / 2, status: 'ready', effectText: '拖动瞄准，松手投放', effectUntil: 0,
   mergeFlashMs: 0, mergeLevel: 0, mergeX: LOGICAL_WIDTH / 2, mergeY: viewportHeight / 2,
   viewportHeight,
@@ -95,14 +89,12 @@ export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): Game
 
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
   score: game.score, maxLevel: game.maxLevel, combo: game.combo, maxCombo: game.maxCombo,
-  totalDrops: game.totalDrops, merges: game.merges, gameOverReason: game.gameOverReason,
-  bubbleCharges: game.bubbleCharges, bubbleMs: game.bubbleMs, freezeCharges: game.freezeCharges, freezeMs: game.freezeMs,
-  status: game.status,
+  totalDrops: game.totalDrops, merges: game.merges, gameOverReason: game.gameOverReason, status: game.status,
   currentLevel: game.currentLevel, nextLevel: game.nextLevel, dangerMs: game.dangerMs,
   settlingMs: game.settlingMs, effectText: game.timeMs < game.effectUntil ? game.effectText : '',
 })
 
-export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.status !== 'paused' && game.freezeMs <= 0 && game.settlingMs <= 0
+export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.status !== 'paused' && game.settlingMs <= 0
 
 export const pauseGame = (game: GameModel) => {
   if (game.status === 'playing' || game.status === 'ready') {
@@ -121,26 +113,6 @@ export const resumeGame = (game: GameModel) => {
 }
 
 export const togglePause = (game: GameModel) => game.status === 'paused' ? resumeGame(game) : pauseGame(game)
-
-export const activateBubbleShield = (game: GameModel) => {
-  if (game.status === 'gameover' || game.status === 'paused' || game.bubbleCharges <= 0) return false
-  game.bubbleCharges -= 1
-  game.bubbleMs = BUBBLE_SHIELD_DURATION_MS
-  game.dangerMs = 0
-  game.effectText = '泡泡保护已开启'
-  game.effectUntil = game.timeMs + 900
-  return true
-}
-
-export const activateFreezeFlow = (game: GameModel) => {
-  if (game.status === 'gameover' || game.status === 'paused' || game.freezeCharges <= 0 || game.freezeMs > 0) return false
-  game.freezeCharges -= 1
-  game.freezeMs = FREEZE_FLOW_DURATION_MS
-  game.dangerMs = 0
-  game.effectText = '冰冻水流 2 秒'
-  game.effectUntil = game.timeMs + 900
-  return true
-}
 
 export const setAim = (game: GameModel, x: number) => {
   const radius = fishRadius(game.currentLevel)
@@ -252,15 +224,9 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
   const dt = dtMs / 1000
   const dangerLine = dangerLineForHeight(game.viewportHeight)
   game.timeMs += dtMs
-  game.bubbleMs = Math.max(0, game.bubbleMs - dtMs)
-  game.freezeMs = Math.max(0, game.freezeMs - dtMs)
   if (game.combo > 0 && game.timeMs - game.lastMergeAt >= COMBO_WINDOW_MS) game.combo = 0
   game.mergeFlashMs = Math.max(0, game.mergeFlashMs - dtMs)
   game.settlingMs = Math.max(0, game.settlingMs - dtMs)
-  if (game.freezeMs > 0) {
-    game.dangerMs = 0
-    return
-  }
   game.fish.forEach((fish) => {
     fish.vy += 760 * dt
     fish.vx *= Math.pow(0.995, dtMs / 16)
@@ -275,8 +241,8 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
     const settled = fish.vy > -40 && Math.abs(fish.vy) < 42
     return settled && fish.y - fishRadius(fish.level) <= dangerLine
   })
-  game.dangerMs = game.bubbleMs > 0 ? 0 : inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
-  if (game.bubbleMs <= 0 && inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
+  game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
+  if (inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
     game.gameOverReason = 'danger-line'
     game.status = 'gameover'
     game.effectText = '水箱满了'
@@ -551,21 +517,6 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.arc(tank.right - 32, tank.bottom - 20, 3.5, 0, Math.PI * 2)
   ctx.fill()
   drawMergeEffect(ctx, game)
-  if (game.bubbleMs > 0) {
-    const pulse = 1 + Math.sin(game.timeMs * 0.012) * 0.015
-    ctx.save()
-    ctx.translate((tank.left + tank.right) / 2, (tank.top + tank.bottom) / 2)
-    ctx.scale(pulse, pulse)
-    ctx.strokeStyle = 'rgba(112, 211, 255, 0.78)'
-    ctx.lineWidth = 3
-    roundRect(ctx, tank.left - (tank.left + tank.right) / 2 + 5, tank.top - (tank.top + tank.bottom) / 2 + 5, tank.right - tank.left - 10, tank.bottom - tank.top - 10, 24)
-    ctx.stroke()
-    ctx.restore()
-  }
-  if (game.freezeMs > 0) {
-    ctx.fillStyle = 'rgba(190, 236, 255, 0.18)'
-    ctx.fillRect(tank.left, tank.top, tank.right - tank.left, tank.bottom - tank.top)
-  }
   ctx.restore()
 
   if (game.effectUntil > game.timeMs && game.effectText) {
@@ -578,5 +529,4 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
     ctx.textAlign = 'left'
     ctx.globalAlpha = 1
   }
-
 }
