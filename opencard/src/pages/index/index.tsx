@@ -7,9 +7,12 @@ import { FatFishGallery } from '../../components/fat-fish-gallery'
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
+  MAX_LEVEL,
+  continueAfterGoal,
   createGame,
   drawGame,
   dropCurrentFish,
+  finishGame,
   fishName,
   setAim,
   snapshotGame,
@@ -22,6 +25,13 @@ import './index.css'
 const CANVAS_ID = 'card-fat-fish-canvas'
 const HIGH_SCORE_KEY = 'fat-fish-high-score'
 const UNLOCKED_LEVEL_KEY = 'fat-fish-unlocked-level'
+
+const formatDuration = (timeMs: number) => {
+  const totalSeconds = Math.max(0, Math.floor(timeMs / 1000))
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`
+}
 
 const readStorageNumber = (key: string) => {
   try {
@@ -88,6 +98,14 @@ export default function IndexPage() {
     refreshUi()
     if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [ctxRef, refreshUi])
+
+  const handleGoalContinue = useCallback(() => {
+    if (continueAfterGoal(gameRef.current)) refreshUi()
+  }, [refreshUi])
+
+  const handleGoalFinish = useCallback(() => {
+    if (finishGame(gameRef.current)) refreshUi()
+  }, [refreshUi])
 
   useDidHide(() => { hiddenRef.current = true; cancelScheduledFrame() })
   useDidShow(() => { hiddenRef.current = false; lastFrameRef.current = 0; loopRef.current?.() })
@@ -156,11 +174,23 @@ export default function IndexPage() {
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
           {ui.effectText ? <View className="card-game-effect"><Text>{ui.effectText}</Text></View> : null}
           {canvasInitFailed ? <View className="card-game-error"><Text>成长场加载失败，请重进卡片</Text></View> : null}
+          {ui.goalPromptVisible ? (
+            <View className="card-game-goal">
+              <Text className="card-game-goal-label">最高等级达成</Text>
+              <Text className="card-game-goal-title">海神大肥鱼诞生</Text>
+              <Text className="card-game-goal-score">{ui.score}</Text>
+              <View className="card-game-goal-actions">
+                <View className="card-game-goal-continue" onClick={handleGoalContinue}><Text>继续挑战</Text></View>
+                <View className="card-game-goal-finish" onClick={handleGoalFinish}><Text>结束</Text></View>
+              </View>
+            </View>
+          ) : null}
           {ui.status === 'gameover' ? (
             <View className="card-game-result">
-              <Text className="card-game-result-label">成长场满了</Text>
+              <Text className="card-game-result-label">{ui.gameOverReason === 'manual' ? '主动结束' : '成长场满了'}</Text>
               <Text className="card-game-result-score">{ui.score}</Text>
-              <Text className="card-game-result-detail">最高 · {fishName(ui.maxLevel)} 历史最高 · {highScore}</Text>
+              <Text className="card-game-result-detail">最高 · {fishName(ui.maxLevel)} · Combo {ui.maxCombo}</Text>
+              <Text className="card-game-result-detail">基础分 {ui.mergeScore} · 连锁 {ui.comboBonus} · {formatDuration(ui.timeMs)}</Text>
               <View className="card-game-restart" onClick={restart}><Text>再来一局</Text></View>
             </View>
           ) : null}
@@ -176,6 +206,10 @@ export default function IndexPage() {
           </View>
           <View className="card-game-status">
             <View className="card-game-status-title"><View className="card-game-status-dot" /><Text>当前 · {fishName(ui.currentLevel)}</Text></View>
+            <View className="card-game-goal-preview">
+              <Image className="card-game-goal-thumb" src={FAT_FISH_LEVEL_URLS[MAX_LEVEL]} mode="aspectFit" />
+              <Text>目标 LV.10</Text>
+            </View>
           </View>
           <View className="card-game-gallery" onClick={() => setGalleryOpen(true)}><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
         </View>
