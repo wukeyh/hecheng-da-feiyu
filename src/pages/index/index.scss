@@ -455,6 +455,76 @@ page {
   font-weight: 800;
 }
 
+.fish-goal-panel {
+  position: absolute;
+  inset: 50% 18px auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 18px 18px;
+  transform: translateY(-50%);
+  border: 2px solid #e7a85d;
+  border-radius: 22px;
+  color: #173b67;
+  background: rgba(255, 248, 232, 0.98);
+  box-shadow: 0 12px 28px rgba(41, 82, 132, 0.26);
+  text-align: center;
+}
+
+.fish-goal-overline {
+  color: #d78b41;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.fish-goal-title {
+  color: #173b67;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.fish-goal-detail {
+  color: rgba(23, 59, 103, 0.66);
+  font-size: 12px;
+}
+
+.fish-goal-score {
+  color: #ec9851;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-goal-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.fish-goal-continue,
+.fish-goal-finish {
+  flex: 1 1 0;
+  padding: 10px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.fish-goal-continue {
+  color: #fff7ea;
+  background: #ff9b8e;
+  box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22);
+}
+
+.fish-goal-finish {
+  color: #2f5592;
+  background: #e1f6ff;
+}
+
 .fish-control-row {
   display: flex;
   align-items: center;

@@ -14,6 +14,8 @@ import {
   createGame,
   drawGame,
   dropCurrentFish,
+  continueAfterGoal,
+  finishGame,
   fishName,
   fishRadius,
   setAim,
@@ -141,6 +143,14 @@ export default function Index() {
 
   const handlePauseToggle = useCallback(() => {
     if (togglePause(gameRef.current)) refreshUi()
+  }, [refreshUi])
+
+  const handleGoalContinue = useCallback(() => {
+    if (continueAfterGoal(gameRef.current)) refreshUi()
+  }, [refreshUi])
+
+  const handleGoalFinish = useCallback(() => {
+    if (finishGame(gameRef.current)) refreshUi()
   }, [refreshUi])
 
   const triggerHaptic = useCallback((type: 'light' | 'medium' | 'heavy' = 'light') => {
@@ -313,16 +323,28 @@ export default function Index() {
           onClick={handleMouseClick}
         />
         {ui.effectText ? <View className="fish-effect"><Text>{ui.effectText}</Text></View> : null}
-        {ui.status !== 'gameover' ? (
+        {ui.status !== 'gameover' && !ui.goalPromptVisible ? (
           <View className="fish-pause-button" onClick={handlePauseToggle}>
             <Text>{ui.status === 'paused' ? '继续' : '暂停'}</Text>
           </View>
         ) : null}
-        {ui.status === 'paused' ? (
+        {ui.status === 'paused' && !ui.goalPromptVisible ? (
           <View className="fish-pause-panel">
             <Text className="fish-pause-title">游戏已暂停</Text>
             <Text className="fish-pause-detail">当前进度已保留，继续后可以接着投放</Text>
             <View className="fish-pause-resume" onClick={handlePauseToggle}><Text>继续游戏</Text></View>
+          </View>
+        ) : null}
+        {ui.goalPromptVisible ? (
+          <View className="fish-goal-panel">
+            <Text className="fish-goal-overline">最高等级达成</Text>
+            <Text className="fish-goal-title">海神大肥鱼诞生</Text>
+            <Text className="fish-goal-detail">本局可以继续挑战更高分</Text>
+            <View className="fish-goal-score">{ui.score}</View>
+            <View className="fish-goal-actions">
+              <View className="fish-goal-continue" onClick={handleGoalContinue}><Text>继续挑战</Text></View>
+              <View className="fish-goal-finish" onClick={handleGoalFinish}><Text>结束结算</Text></View>
+            </View>
           </View>
         ) : null}
         {canvasInitFailed ? (
@@ -338,6 +360,8 @@ export default function Index() {
             <Text className="fish-result-score">{ui.score}</Text>
             <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} · 合成 {ui.merges} 次</Text>
             <Text className="fish-result-detail">最高 Combo · {ui.maxCombo} · 投放 {ui.totalDrops} 次</Text>
+            <Text className="fish-result-detail">合成基础分 · {ui.mergeScore} · 连锁奖励 · {ui.comboBonus}</Text>
+            <Text className="fish-result-detail">同情分 · {ui.sympathyScore}</Text>
           </View>
         ) : null}
       </View>
