@@ -32,7 +32,7 @@
 
 .card-game-topline {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px;
+  grid-template-columns: minmax(0, 1fr) 92px;
   align-items: center;
   column-gap: 10px;
   min-width: 0;
@@ -67,7 +67,7 @@
 
 .card-game-score {
   flex: 0 0 auto;
-  width: 66px;
+  width: 88px;
   min-width: 0;
   justify-self: end;
   margin-right: 0;
@@ -82,9 +82,13 @@
   display: block;
   margin-top: 1px;
   color: #e68b65;
-  font-size: 20px;
+  overflow: hidden;
+  font-size: 18px;
   font-weight: 800;
+  letter-spacing: -0.4px;
   line-height: 1;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .card-game-stage {

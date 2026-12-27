@@ -30,7 +30,7 @@ page {
 
 .fish-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px;
+  grid-template-columns: minmax(0, 1fr) 94px;
   align-items: center;
   gap: 10px;
   min-height: 76px;
@@ -99,7 +99,7 @@ page {
 .fish-gallery-sheet {
   position: absolute;
   right: 16px;
-  bottom: 88px;
+  bottom: 76px;
   left: 16px;
   z-index: 1;
   width: auto;
@@ -261,7 +261,7 @@ page {
 
 .fish-score-block {
   flex: 0 0 auto;
-  width: 82px;
+  width: 88px;
   min-width: 0;
   justify-self: end;
   margin-right: 4px;
@@ -276,9 +276,13 @@ page {
   display: block;
   margin-top: 2px;
   color: #ec9851;
-  font-size: 26px;
+  overflow: hidden;
+  font-size: 22px;
   font-weight: 800;
+  letter-spacing: -0.4px;
   line-height: 1;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .fish-best-value {
@@ -498,7 +502,7 @@ page {
   }
 
   .fish-score-block {
-    width: 82px;
+    width: 88px;
     min-width: 0;
     margin-right: 4px;
     padding: 7px 8px 6px;
