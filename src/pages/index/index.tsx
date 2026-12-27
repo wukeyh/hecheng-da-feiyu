@@ -58,6 +58,13 @@ const readHapticsEnabled = () => {
   }
 }
 
+const formatDuration = (timeMs: number) => {
+  const totalSeconds = Math.max(0, Math.floor(timeMs / 1000))
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`
+}
+
 export default function Index() {
   const [highScore, setHighScore] = useState(readHighScore)
   const [unlockedLevel, setUnlockedLevel] = useState(readUnlockedLevel)
@@ -295,6 +302,7 @@ export default function Index() {
 
   const nextFishName = fishName(ui.nextLevel)
   const currentFishName = fishName(ui.currentLevel)
+  const resultReason = ui.gameOverReason === 'manual' ? '主动结束' : '水箱满了'
 
   return (
     <View className="fish-page">
@@ -356,11 +364,12 @@ export default function Index() {
         {ui.status === 'gameover' ? (
           <View className="fish-result-panel">
             <Text className="fish-result-overline">本局结束</Text>
-            <Text className="fish-result-title">成长场满了</Text>
+            <Text className="fish-result-title">{resultReason}</Text>
             <Text className="fish-result-score">{ui.score}</Text>
             <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} · 合成 {ui.merges} 次</Text>
             <Text className="fish-result-detail">最高 Combo · {ui.maxCombo} · 投放 {ui.totalDrops} 次</Text>
             <Text className="fish-result-detail">合成基础分 · {ui.mergeScore} · 连锁奖励 · {ui.comboBonus}</Text>
+            <Text className="fish-result-detail">本局时长 · {formatDuration(ui.timeMs)}</Text>
           </View>
         ) : null}
       </View>

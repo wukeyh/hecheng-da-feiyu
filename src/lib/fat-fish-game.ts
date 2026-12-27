@@ -44,7 +44,7 @@ export type GameModel = {
   viewportHeight: number
 }
 
-export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'mergeScore' | 'comboBonus' | 'totalDrops' | 'merges' | 'gameOverReason' | 'goalReached' | 'goalPromptVisible' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
+export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'mergeScore' | 'comboBonus' | 'totalDrops' | 'merges' | 'timeMs' | 'gameOverReason' | 'goalReached' | 'goalPromptVisible' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
 export const LOGICAL_HEIGHT = 620
@@ -95,7 +95,7 @@ export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): Game
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
   score: game.score, maxLevel: game.maxLevel, combo: game.combo, maxCombo: game.maxCombo,
   mergeScore: game.mergeScore, comboBonus: game.comboBonus,
-  totalDrops: game.totalDrops, merges: game.merges, gameOverReason: game.gameOverReason,
+  totalDrops: game.totalDrops, merges: game.merges, timeMs: game.timeMs, gameOverReason: game.gameOverReason,
   goalReached: game.goalReached, goalPromptVisible: game.goalPromptVisible, status: game.status,
   currentLevel: game.currentLevel, nextLevel: game.nextLevel, dangerMs: game.dangerMs,
   settlingMs: game.settlingMs, effectText: game.timeMs < game.effectUntil ? game.effectText : '',
