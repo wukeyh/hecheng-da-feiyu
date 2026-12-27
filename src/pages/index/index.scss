@@ -103,11 +103,13 @@ page {
   left: 16px;
   z-index: 1;
   width: auto;
-  max-height: 72vh;
-  min-height: 252px;
+  height: 390px;
+  max-height: calc(100vh - 120px);
+  min-height: 390px;
   margin: 0;
   padding: 20px 12px 20px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   border: 1px solid rgba(44, 84, 143, 0.14);
   border-radius: 24px;
   background: #fff8ec;

@@ -15,6 +15,8 @@ export const FISH_LEVELS: FishLevelConfig[] = [
   { name: '深海鲸娘', radius: 43, color: '#4968B3', accent: '#C7D5FF', score: 110 },
   { name: '大尾鲸娘', radius: 53, color: '#3973B9', accent: '#A5D5FA', score: 220 },
   { name: '蓝色大肥鱼', radius: 65, color: '#2E5F9B', accent: '#D7F3FF', score: 500 },
+  { name: '星冠鲸娘', radius: 78, color: '#29599C', accent: '#E6F4FF', score: 900 },
+  { name: '海神大肥鱼', radius: 94, color: '#23477F', accent: '#F0F8FF', score: 1600 },
 ]
 
 export const DROP_WEIGHT_PHASES = [
