@@ -151,14 +151,33 @@ page {
 }
 
 .fish-gallery-sheet .fat-fish-gallery-list {
-  margin-right: 12px;
-  margin-left: 12px;
+  gap: 10px;
+  margin: 18px 18px 0;
 }
 
 .fish-gallery-sheet .fat-fish-gallery-title {
   position: relative;
   top: 4px;
   left: 12px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-progress {
+  position: relative;
+  top: 10px;
+  right: 8px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-image {
+  width: 52px;
+  height: 52px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-level {
+  margin-top: 5px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-name {
+  margin-top: 3px;
 }
 
 .fat-fish-gallery-title {
