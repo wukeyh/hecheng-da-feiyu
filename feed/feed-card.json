@@ -1,0 +1,25 @@
+{
+    "AppID":  "tte33f95827d7675d301",
+    "CardAppID":  "tt2330558dbd79b5d822",
+    "PlanName":  "合成大肥鱼",
+    "TemplateType":  5,
+    "TemplateStyleType":  6,
+    "DataFetchMode":  "dynamic",
+    "CardBackgroundUrl":  "https://lf-aihub.douyinpic.com/obj/developer/card_7703969601052379938_ext/ba2ef9c2f076.png",
+    "BgMusicUrl":  "https://lf-aihub.douyinvod.com/obj/developer/card_7703969601052379938_ext/a1a7e4139985.mp3",
+    "Button":  "前往落地页",
+    "RecommendReasonPrefix":  "合成",
+    "RecommendReasonSuffix":  "大肥鱼",
+    "PrimaryColor":  "#093534",
+    "ContentInfoList":  [
+                            {
+                                "PageIndex":  "pages/index/index",
+                                "PageURL":  "pages/index/index"
+                            }
+                        ],
+    "BgmConfig":  {
+                      "auto_play":  true,
+                      "landing_behavior":  "pause",
+                      "bgm_ducking_volume":  0.2
+                  }
+}

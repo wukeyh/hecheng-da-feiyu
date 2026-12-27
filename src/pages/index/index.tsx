@@ -1,0 +1,223 @@
+/* eslint-disable no-restricted-imports -- Canvas stage needs scoped responsive SCSS. */
+import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
+import { Canvas, Text, View } from '@tarojs/components'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { CustomNavSpace } from '@/components/custom-nav-space'
+import whaleGirlSpriteUrl from '@/assets/fat-fish/whale-girl-levels.png'
+
+import { getPointerPoint } from '@/lib/pointer'
+import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '@/lib/canvas-game'
+import {
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  canDrop,
+  createGame,
+  drawGame,
+  dropCurrentFish,
+  fishName,
+  fishRadius,
+  setAim,
+  snapshotGame,
+  updateGame,
+  type GameModel,
+  type GameSnapshot,
+} from '@/lib/fat-fish-game'
+import './index.scss'
+
+const CANVAS_ID = 'fat-fish-canvas'
+const HIGH_SCORE_KEY = 'fat-fish-high-score'
+
+const readHighScore = () => {
+  try {
+    return Number((Taro as any).getStorageSync(HIGH_SCORE_KEY) || 0)
+  } catch {
+    return 0
+  }
+}
+
+export default function Index() {
+  const [highScore, setHighScore] = useState(readHighScore)
+  const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(createGame(readHighScore())))
+  const gameRef = useRef<GameModel>(createGame(readHighScore()))
+  const lastFrameRef = useRef(0)
+  const lastUiRef = useRef(0)
+  const hiddenRef = useRef(false)
+  const loopRef = useRef<(() => void) | null>(null)
+  const spriteRef = useRef<any>(null)
+  const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed } = useCanvas2D({
+    canvasId: CANVAS_ID,
+    logicalWidth: LOGICAL_WIDTH,
+    logicalHeight: LOGICAL_HEIGHT,
+  })
+  const { scheduleNextFrame, cancelScheduledFrame } = useFrameScheduler()
+
+  const refreshUi = useCallback(() => {
+    const next = snapshotGame(gameRef.current)
+    setUi(next)
+    if (gameRef.current.score > highScore) {
+      setHighScore(gameRef.current.score)
+      try {
+        (Taro as any).setStorageSync(HIGH_SCORE_KEY, gameRef.current.score)
+      } catch {
+        // 本地存储不可用时仍保持本局可玩
+      }
+    }
+  }, [highScore])
+
+  const updateAimFromEvent = useCallback((event: any) => {
+    const point = getPointerPoint(event)
+    const ctx = ctxRef.current
+    if (!point || !ctx) return
+    const canvasPoint = toCanvasPoint(point, canvasRectRef.current, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+    setAim(gameRef.current, canvasPoint.x)
+    drawGame(ctx, gameRef.current, spriteRef.current)
+  }, [canvasRectRef, ctxRef])
+
+  const handleTouchStart = useCallback((event: any) => {
+    if (gameRef.current.status === 'gameover') return
+    updateAimFromEvent(event)
+  }, [updateAimFromEvent])
+
+  const handleTouchMove = useCallback((event: any) => {
+    if (gameRef.current.status === 'gameover') return
+    updateAimFromEvent(event)
+  }, [updateAimFromEvent])
+
+  const handleTouchEnd = useCallback((event: any) => {
+    if (gameRef.current.status === 'gameover') return
+    updateAimFromEvent(event)
+    if (dropCurrentFish(gameRef.current)) refreshUi()
+  }, [refreshUi, updateAimFromEvent])
+
+  const restart = useCallback(() => {
+    gameRef.current = createGame(highScore)
+    lastFrameRef.current = 0
+    refreshUi()
+    if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current)
+  }, [ctxRef, highScore, refreshUi])
+
+  useDidHide(() => {
+    hiddenRef.current = true
+    cancelScheduledFrame()
+  })
+
+  useDidShow(() => {
+    hiddenRef.current = false
+    lastFrameRef.current = 0
+    loopRef.current?.()
+  })
+
+  useEffect(() => {
+    if (!canvasReady || !canvasRef.current || !ctxRef.current) return undefined
+    const canvas = canvasRef.current as any
+    const ctx = ctxRef.current
+    let pixelRatio = 1
+    try {
+      pixelRatio = (Taro as any).getSystemInfoSync().pixelRatio || 1
+    } catch {
+      pixelRatio = 1
+    }
+    canvas.width = LOGICAL_WIDTH * pixelRatio
+    canvas.height = LOGICAL_HEIGHT * pixelRatio
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+
+    const sprite = canvas.createImage?.()
+    if (sprite) {
+      sprite.onload = () => {
+        spriteRef.current = sprite
+        drawGame(ctx, gameRef.current, sprite)
+      }
+      sprite.src = typeof whaleGirlSpriteUrl === 'string'
+        ? whaleGirlSpriteUrl
+        : (whaleGirlSpriteUrl as any)?.default || whaleGirlSpriteUrl
+    }
+
+    const loop = (timestamp = 0) => {
+      if (hiddenRef.current) return
+      const previous = lastFrameRef.current || timestamp
+      const delta = Math.min(32, timestamp - previous || 16)
+      lastFrameRef.current = timestamp
+      updateGame(gameRef.current, delta)
+      drawGame(ctx, gameRef.current, spriteRef.current)
+      if (timestamp - lastUiRef.current > 90 || gameRef.current.status === 'gameover') {
+        lastUiRef.current = timestamp
+        refreshUi()
+      }
+      scheduleNextFrame(loop)
+    }
+    loopRef.current = () => loop(0)
+    drawGame(ctx, gameRef.current)
+    scheduleNextFrame(loop)
+    return () => {
+      loopRef.current = null
+      cancelScheduledFrame()
+    }
+  }, [cancelScheduledFrame, canvasReady, canvasRef, ctxRef, refreshUi, scheduleNextFrame])
+
+  const nextFishName = fishName(ui.nextLevel)
+  const currentFishName = fishName(ui.currentLevel)
+  const settling = ui.settlingMs > 0 && ui.status !== 'gameover'
+
+  return (
+    <View className="fish-page">
+      <CustomNavSpace />
+      <View className="fish-header">
+        <View>
+          <Text className="fish-kicker">DEEP SEA MERGE</Text>
+          <Text className="fish-title">合成大肥鱼</Text>
+          <Text className="fish-subtitle">把小鱼养成深海里的大肥鱼</Text>
+        </View>
+        <View className="fish-score-block">
+          <Text className="fish-score-label">本局分数</Text>
+          <Text className="fish-score-value">{ui.score}</Text>
+          <Text className="fish-best-value">最高 {highScore}</Text>
+        </View>
+      </View>
+
+      <View className="fish-stage">
+        <Canvas
+          id={CANVAS_ID}
+          type="2d"
+          className="fish-canvas"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        />
+        {canvasInitFailed ? (
+          <View className="fish-canvas-error">
+            <Text>水箱暂时没有准备好</Text>
+            <Text className="fish-canvas-error-small">请重新进入这张卡片</Text>
+          </View>
+        ) : null}
+        {ui.status === 'gameover' ? (
+          <View className="fish-result-panel">
+            <Text className="fish-result-overline">本局结束</Text>
+            <Text className="fish-result-title">水箱满了</Text>
+            <Text className="fish-result-score">{ui.score}</Text>
+            <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} 连击 · {ui.combo || 0}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View className="fish-control-row">
+        <View className="fish-next-box">
+          <Text className="fish-next-label">下一条</Text>
+          <Text className="fish-next-name">{nextFishName}</Text>
+          <Text className="fish-next-level">LV.{ui.nextLevel + 1}</Text>
+        </View>
+        <View className="fish-action-copy">
+          <Text className="fish-current-name">当前 · {currentFishName}</Text>
+          <Text className="fish-action-hint">{settling ? '鱼群正在稳定…' : ui.status === 'gameover' ? '再来一局，继续合成' : '拖动瞄准，松手投放'}</Text>
+        </View>
+        {ui.status === 'gameover' && (
+          <View className="fish-restart-button" onClick={restart}><Text>再来一局</Text></View>
+        )}
+      </View>
+
+      <View className="fish-footer-note">
+        <Text>同级鱼相撞会升级</Text>
+        <Text>危险线停留超过 1.5 秒会结束</Text>
+      </View>
+    </View>
+  )
+}

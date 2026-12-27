@@ -1,0 +1,403 @@
+﻿export type GameStatus = 'ready' | 'playing' | 'gameover'
+
+export type Fish = {
+  id: number
+  level: number
+  x: number
+  y: number
+  vx: number
+  vy: number
+  rotation: number
+}
+
+export type GameModel = {
+  fish: Fish[]
+  currentLevel: number
+  nextLevel: number
+  score: number
+  maxLevel: number
+  combo: number
+  dangerMs: number
+  settlingMs: number
+  lastMergeAt: number
+  timeMs: number
+  totalDrops: number
+  merges: number
+  aimX: number
+  status: GameStatus
+  effectText: string
+  effectUntil: number
+}
+
+export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
+
+export const LOGICAL_WIDTH = 360
+export const LOGICAL_HEIGHT = 500
+export const TANK = { left: 16, top: 18, right: 344, bottom: 470 }
+export const DANGER_LINE = 88
+export const MAX_LEVEL = 7
+
+const FISH_RADIUS = [13, 17, 22, 28, 35, 43, 53, 65]
+const FISH_NAMES = ['鱼苗', '河豚', '金鱼', '锦鲤', '灯笼鱼', '翻车鱼', '鲨鱼', '大肥鱼']
+const FISH_COLORS = ['#7AD8ED', '#77B8E8', '#FFB65C', '#F56E70', '#B183E7', '#F4A261', '#3973B9', '#2E5F9B']
+const FISH_ACCENTS = ['#D4F7F7', '#BFE5FF', '#FFE7A3', '#FFD1D2', '#E8D4FF', '#FFE0AD', '#A5D5FA', '#D7F3FF']
+const BASE_SCORE = [2, 5, 12, 25, 55, 110, 220, 500]
+let nextFishId = 1
+
+export const fishName = (level: number) => FISH_NAMES[Math.max(0, Math.min(MAX_LEVEL, level))]
+export const fishRadius = (level: number) => FISH_RADIUS[Math.max(0, Math.min(MAX_LEVEL, level))]
+export const fishColor = (level: number) => FISH_COLORS[Math.max(0, Math.min(MAX_LEVEL, level))]
+export const fishAccent = (level: number) => FISH_ACCENTS[Math.max(0, Math.min(MAX_LEVEL, level))]
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+
+const randomNextLevel = (elapsedMs: number) => {
+  const phase = Math.min(2, Math.floor(elapsedMs / 30000))
+  const roll = Math.random()
+  if (phase === 0) {
+    if (roll < 0.54) return 0
+    if (roll < 0.87) return 1
+    if (roll < 0.98) return 2
+    return 3
+  }
+  if (phase === 1) {
+    if (roll < 0.40) return 0
+    if (roll < 0.75) return 1
+    if (roll < 0.94) return 2
+    return 3
+  }
+  if (roll < 0.28) return 0
+  if (roll < 0.62) return 1
+  if (roll < 0.90) return 2
+  return 3
+}
+
+export const createGame = (highScore = 0): GameModel => ({
+  fish: [], currentLevel: 0, nextLevel: randomNextLevel(0), score: 0, maxLevel: 0, combo: 0,
+  dangerMs: 0, settlingMs: 0, lastMergeAt: -99999, timeMs: 0, totalDrops: 0, merges: 0,
+  aimX: (TANK.left + TANK.right) / 2, status: 'ready', effectText: '拖动瞄准，松手投放', effectUntil: 0,
+})
+
+export const snapshotGame = (game: GameModel): GameSnapshot => ({
+  score: game.score, maxLevel: game.maxLevel, combo: game.combo, status: game.status,
+  currentLevel: game.currentLevel, nextLevel: game.nextLevel, dangerMs: game.dangerMs,
+  settlingMs: game.settlingMs, effectText: game.effectText,
+})
+
+export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.settlingMs <= 0
+
+export const setAim = (game: GameModel, x: number) => {
+  const radius = fishRadius(game.currentLevel)
+  game.aimX = clamp(x, TANK.left + radius, TANK.right - radius)
+}
+
+export const dropCurrentFish = (game: GameModel) => {
+  if (!canDrop(game)) return false
+  const radius = fishRadius(game.currentLevel)
+  game.fish.push({ id: nextFishId++, level: game.currentLevel, x: clamp(game.aimX, TANK.left + radius, TANK.right - radius), y: TANK.top + radius + 5, vx: 0, vy: 20, rotation: 0 })
+  game.status = 'playing'
+  game.settlingMs = 300
+  game.totalDrops += 1
+  game.currentLevel = game.nextLevel
+  game.nextLevel = randomNextLevel(game.timeMs)
+  game.effectText = '落水！'
+  game.effectUntil = game.timeMs + 500
+  return true
+}
+
+const separateFish = (a: Fish, b: Fish, overlap: number, nx: number, ny: number) => {
+  const total = a.level + b.level + 2
+  const aShare = (b.level + 1) / total
+  const bShare = (a.level + 1) / total
+  a.x -= nx * overlap * aShare
+  a.y -= ny * overlap * aShare
+  b.x += nx * overlap * bShare
+  b.y += ny * overlap * bShare
+  const relativeVelocity = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
+  if (relativeVelocity > 0) return
+  const impulse = relativeVelocity * 0.42
+  a.vx -= impulse * nx
+  a.vy -= impulse * ny
+  b.vx += impulse * nx
+  b.vy += impulse * ny
+}
+
+const resolveBoundary = (fish: Fish) => {
+  const radius = fishRadius(fish.level)
+  if (fish.x - radius < TANK.left) { fish.x = TANK.left + radius; fish.vx = Math.abs(fish.vx) * 0.48 }
+  if (fish.x + radius > TANK.right) { fish.x = TANK.right - radius; fish.vx = -Math.abs(fish.vx) * 0.48 }
+  if (fish.y + radius > TANK.bottom) {
+    fish.y = TANK.bottom - radius
+    fish.vy = -Math.abs(fish.vy) * 0.25
+    fish.vx *= 0.88
+    if (Math.abs(fish.vy) < 15) fish.vy = 0
+  }
+}
+
+const mergePair = (game: GameModel, a: Fish, b: Fish) => {
+  const level = Math.min(MAX_LEVEL, a.level + 1)
+  const radius = fishRadius(level)
+  const merged: Fish = {
+    id: nextFishId++, level,
+    x: clamp((a.x + b.x) / 2, TANK.left + radius, TANK.right - radius),
+    y: Math.max(TANK.top + radius, (a.y + b.y) / 2),
+    vx: (a.vx + b.vx) * 0.35, vy: -150, rotation: (a.rotation + b.rotation) / 2,
+  }
+  game.fish = game.fish.filter((fish) => fish.id !== a.id && fish.id !== b.id)
+  game.fish.push(merged)
+  game.merges += 1
+  game.maxLevel = Math.max(game.maxLevel, level)
+  game.combo = game.timeMs - game.lastMergeAt < 2200 ? game.combo + 1 : 1
+  game.lastMergeAt = game.timeMs
+  game.score += BASE_SCORE[level] * game.combo
+  game.effectText = game.combo > 1 ? `连锁 ×${game.combo}` : `${fishName(level)} 合成成功`
+  game.effectUntil = game.timeMs + 950
+}
+
+const resolveCollisions = (game: GameModel) => {
+  const mergePairs: Array<[Fish, Fish]> = []
+  const usedInMerge = new Set<number>()
+  for (let i = 0; i < game.fish.length; i += 1) {
+    const a = game.fish[i]
+    for (let j = i + 1; j < game.fish.length; j += 1) {
+      const b = game.fish[j]
+      const dx = b.x - a.x
+      const dy = b.y - a.y
+      const distance = Math.sqrt(dx * dx + dy * dy) || 0.001
+      const radiusSum = fishRadius(a.level) + fishRadius(b.level)
+      if (distance >= radiusSum) continue
+      const nx = dx / distance
+      const ny = dy / distance
+      const overlap = radiusSum - distance
+      if (a.level === b.level && a.level < MAX_LEVEL && !usedInMerge.has(a.id) && !usedInMerge.has(b.id)) {
+        mergePairs.push([a, b])
+        usedInMerge.add(a.id)
+        usedInMerge.add(b.id)
+      } else {
+        separateFish(a, b, overlap, nx, ny)
+      }
+    }
+  }
+  mergePairs.slice(0, 4).forEach(([a, b]) => mergePair(game, a, b))
+}
+
+export const updateGame = (game: GameModel, deltaMs: number) => {
+  if (game.status === 'gameover') return
+  const dtMs = Math.min(32, Math.max(0, deltaMs))
+  const dt = dtMs / 1000
+  game.timeMs += dtMs
+  game.settlingMs = Math.max(0, game.settlingMs - dtMs)
+  game.fish.forEach((fish) => {
+    fish.vy += 760 * dt
+    fish.vx *= Math.pow(0.995, dtMs / 16)
+    fish.vy *= Math.pow(0.999, dtMs / 16)
+    fish.x += fish.vx * dt
+    fish.y += fish.vy * dt
+    fish.rotation += fish.vx * dt * 0.008
+    resolveBoundary(fish)
+  })
+  resolveCollisions(game)
+  const inDanger = game.fish.some((fish) => fish.y - fishRadius(fish.level) <= DANGER_LINE)
+  game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
+  if (game.dangerMs >= 1500 && game.fish.length > 0) {
+    game.status = 'gameover'
+    game.effectText = '水箱满了'
+    game.effectUntil = game.timeMs + 1800
+  }
+}
+
+const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) => {
+  const r = Math.min(radius, width / 2, height / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + width, y, x + width, y + height, r)
+  ctx.arcTo(x + width, y + height, x, y + height, r)
+  ctx.arcTo(x, y + height, x, y, r)
+  ctx.arcTo(x, y, x + width, y, r)
+  ctx.closePath()
+}
+
+const drawFish = (ctx: CanvasRenderingContext2D, fish: Fish, alpha = 1, sprite: any = null) => {
+  const radius = fishRadius(fish.level)
+  if (sprite) {
+    const columns = 4
+    const rows = 2
+    const cellWidth = sprite.width / columns
+    const cellHeight = sprite.height / rows
+    const column = fish.level % columns
+    const row = Math.floor(fish.level / columns)
+    const size = radius * 2.25
+    ctx.save()
+    ctx.globalAlpha = alpha
+    ctx.translate(fish.x, fish.y)
+    ctx.rotate(fish.rotation)
+    ctx.drawImage(
+      sprite,
+      column * cellWidth,
+      row * cellHeight,
+      cellWidth,
+      cellHeight,
+      -size / 2,
+      -size / 2,
+      size,
+      size,
+    )
+    ctx.restore()
+    return
+  }
+  const color = fishColor(fish.level)
+  const accent = fishAccent(fish.level)
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(fish.x, fish.y)
+  ctx.rotate(fish.rotation)
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(-radius * 0.68, 0)
+  ctx.lineTo(-radius * 1.16, -radius * 0.64)
+  ctx.lineTo(-radius * 1.16, radius * 0.64)
+  ctx.closePath()
+  ctx.fill()
+  ctx.beginPath()
+  ctx.ellipse(0, 0, radius, radius * 0.78, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = accent
+  ctx.beginPath()
+  ctx.ellipse(radius * 0.16, radius * 0.2, radius * 0.54, radius * 0.28, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255,255,255,0.42)'
+  ctx.beginPath()
+  ctx.ellipse(-radius * 0.24, -radius * 0.31, radius * 0.22, radius * 0.12, -0.45, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#FFFFFF'
+  ctx.beginPath()
+  ctx.arc(radius * 0.48, -radius * 0.2, Math.max(2.8, radius * 0.12), 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#173B5C'
+  ctx.beginPath()
+  ctx.arc(radius * 0.51, -radius * 0.19, Math.max(1.2, radius * 0.055), 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(9,42,58,0.28)'
+  ctx.lineWidth = Math.max(1, radius * 0.035)
+  ctx.beginPath()
+  ctx.arc(radius * 0.06, 0, radius * 0.72, -0.35, 0.7)
+  ctx.stroke()
+  if (fish.level >= 4) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.44)'
+    ctx.lineWidth = Math.max(1.5, radius * 0.045)
+    ctx.beginPath()
+    ctx.arc(-radius * 0.08, 0, radius * 0.62, 2.6, 3.8)
+    ctx.stroke()
+  }
+  if (fish.level === MAX_LEVEL) {
+    ctx.fillStyle = '#FFD166'
+    ctx.beginPath()
+    ctx.arc(-radius * 0.15, -radius * 0.94, radius * 0.1, 0, Math.PI * 2)
+    ctx.arc(radius * 0.18, -radius * 0.98, radius * 0.1, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = '#FFD166'
+    ctx.lineWidth = Math.max(1.5, radius * 0.04)
+    ctx.beginPath()
+    ctx.arc(0, -radius * 0.68, radius * 0.34, Math.PI, 0)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
+  const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT)
+  bg.addColorStop(0, '#062E43')
+  bg.addColorStop(0.56, '#0B596B')
+  bg.addColorStop(1, '#07384E')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+  for (let i = 0; i < 13; i += 1) {
+    const x = 24 + ((i * 71) % 312)
+    const y = 28 + ((i * 97 + game.timeMs * (0.006 + (i % 3) * 0.002)) % 420)
+    const r = 2 + (i % 3)
+    ctx.strokeStyle = 'rgba(184,243,228,0.22)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+}
+
+export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null) => {
+  ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+  drawBackground(ctx, game)
+  const tankGradient = ctx.createLinearGradient(0, TANK.top, 0, TANK.bottom)
+  tankGradient.addColorStop(0, 'rgba(19,111,129,0.74)')
+  tankGradient.addColorStop(1, 'rgba(2,35,54,0.95)')
+  roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
+  ctx.fillStyle = tankGradient
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(184,243,228,0.72)'
+  ctx.lineWidth = 2
+  ctx.stroke()
+
+  ctx.save()
+  roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
+  ctx.clip()
+  ctx.fillStyle = 'rgba(184,243,228,0.06)'
+  ctx.fillRect(TANK.left, TANK.top, TANK.right - TANK.left, 44)
+  ctx.setLineDash([6, 6])
+  ctx.strokeStyle = game.dangerMs > 0 ? '#FF6B6B' : 'rgba(255,216,117,0.72)'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(TANK.left, DANGER_LINE)
+  ctx.lineTo(TANK.right, DANGER_LINE)
+  ctx.stroke()
+  ctx.setLineDash([])
+  ctx.fillStyle = 'rgba(255,255,255,0.56)'
+  ctx.font = '600 10px sans-serif'
+  ctx.fillText('危险线', TANK.left + 10, DANGER_LINE - 7)
+
+  const sortedFish = [...game.fish].sort((a, b) => a.y - b.y)
+  sortedFish.forEach((fish) => drawFish(ctx, fish, 1, sprite))
+  if (game.status !== 'gameover') {
+    const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: TANK.top + fishRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
+    drawFish(ctx, preview, game.settlingMs > 0 ? 0.36 : 0.95, sprite)
+    ctx.setLineDash([4, 7])
+    ctx.strokeStyle = 'rgba(184,243,228,0.45)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(game.aimX, TANK.top + 8)
+    ctx.lineTo(game.aimX, TANK.bottom - 6)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+  ctx.fillStyle = 'rgba(8,42,58,0.44)'
+  ctx.beginPath()
+  ctx.moveTo(TANK.left, TANK.bottom - 24)
+  ctx.lineTo(TANK.left + 34, TANK.bottom - 45)
+  ctx.lineTo(TANK.left + 58, TANK.bottom - 21)
+  ctx.lineTo(TANK.left + 92, TANK.bottom - 50)
+  ctx.lineTo(TANK.left + 122, TANK.bottom - 20)
+  ctx.lineTo(TANK.left + 155, TANK.bottom - 39)
+  ctx.lineTo(TANK.left + 193, TANK.bottom - 18)
+  ctx.lineTo(TANK.left + 240, TANK.bottom - 47)
+  ctx.lineTo(TANK.right, TANK.bottom - 22)
+  ctx.lineTo(TANK.right, TANK.bottom)
+  ctx.lineTo(TANK.left, TANK.bottom)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+
+  if (game.effectUntil > game.timeMs && game.effectText) {
+    const fade = Math.min(1, (game.effectUntil - game.timeMs) / 350)
+    ctx.globalAlpha = fade
+    ctx.fillStyle = game.combo > 1 ? '#FFD166' : '#E9FFF8'
+    ctx.font = '700 18px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(game.effectText, LOGICAL_WIDTH / 2, 58)
+    ctx.textAlign = 'left'
+    ctx.globalAlpha = 1
+  }
+  ctx.fillStyle = 'rgba(233,255,248,0.78)'
+  ctx.font = '500 11px sans-serif'
+  ctx.textAlign = 'center'
+  const hint = game.status === 'gameover' ? '水箱满了，点击下方重新开始' : game.settlingMs > 0 ? '鱼群正在稳定…' : '拖动瞄准，松手投放'
+  ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
+  ctx.textAlign = 'left'
+}
