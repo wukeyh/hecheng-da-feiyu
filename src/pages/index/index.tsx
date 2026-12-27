@@ -30,6 +30,7 @@ import './index.scss'
 const CANVAS_ID = 'fat-fish-canvas'
 const HIGH_SCORE_KEY = 'fat-fish-high-score'
 const UNLOCKED_LEVEL_KEY = 'fat-fish-unlocked-level'
+const HAPTIC_KEY = 'fat-fish-haptic-enabled'
 const InteractiveCanvas: any = Canvas
 
 const readHighScore = () => {
@@ -48,9 +49,19 @@ const readUnlockedLevel = () => {
   }
 }
 
+const readHapticsEnabled = () => {
+  try {
+    const stored = (Taro as any).getStorageSync(HAPTIC_KEY)
+    return stored === '' || stored === undefined ? true : Boolean(stored)
+  } catch {
+    return true
+  }
+}
+
 export default function Index() {
   const [highScore, setHighScore] = useState(readHighScore)
   const [unlockedLevel, setUnlockedLevel] = useState(readUnlockedLevel)
+  const [hapticsEnabled, setHapticsEnabled] = useState(readHapticsEnabled)
   const [galleryOpen, setGalleryOpen] = useState(false)
   const gameRef = useRef<GameModel>(createGame(readHighScore()))
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(gameRef.current))
@@ -58,6 +69,9 @@ export default function Index() {
   const lastUiRef = useRef(0)
   const lastTouchDropRef = useRef(0)
   const lastControlActionRef = useRef(0)
+  const lastDropCountRef = useRef(0)
+  const lastMergeCountRef = useRef(0)
+  const previousStatusRef = useRef<GameSnapshot['status']>('ready')
   const hiddenRef = useRef(false)
   const loopRef = useRef<(() => void) | null>(null)
   const spriteRef = useRef<any>(null)
@@ -153,6 +167,49 @@ export default function Index() {
       if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
     }
   }, [ctxRef, refreshUi])
+
+  const triggerHaptic = useCallback((type: 'light' | 'medium' | 'heavy' = 'light') => {
+    if (!hapticsEnabled) return
+    try {
+      const vibrateShort = (Taro as any).vibrateShort
+      if (typeof vibrateShort === 'function') vibrateShort({ type })
+    } catch {
+      // 缂哄皯鎸姩鑳藉姏鏃朵笉褰卞搷涓昏鐜╂硶
+    }
+  }, [hapticsEnabled])
+
+  useEffect(() => {
+    if (ui.totalDrops > lastDropCountRef.current) {
+      lastDropCountRef.current = ui.totalDrops
+      triggerHaptic('light')
+    }
+    if (ui.merges > lastMergeCountRef.current) {
+      lastMergeCountRef.current = ui.merges
+      triggerHaptic('medium')
+    }
+    if (ui.status === 'gameover' && previousStatusRef.current !== 'gameover') {
+      try {
+        const vibrateLong = (Taro as any).vibrateLong
+        if (hapticsEnabled && typeof vibrateLong === 'function') vibrateLong()
+      } catch {
+        // 缂哄皯闀挎寔鎸姩鑳藉姏鏃朵笉褰卞搷涓昏鐜╂硶
+      }
+    }
+    previousStatusRef.current = ui.status
+  }, [hapticsEnabled, triggerHaptic, ui.merges, ui.status, ui.totalDrops])
+
+  const toggleHaptics = useCallback(() => {
+    const now = Date.now()
+    if (now - lastControlActionRef.current < 250) return
+    lastControlActionRef.current = now
+    const next = !hapticsEnabled
+    setHapticsEnabled(next)
+    try {
+      (Taro as any).setStorageSync(HAPTIC_KEY, next)
+    } catch {
+      // 鏈湴瀛樺偍涓嶅彲鐢ㄦ椂浠嶄繚鎸佹湰灞€璁剧疆
+    }
+  }, [hapticsEnabled])
 
   const restart = useCallback(() => {
     const now = Date.now()
@@ -355,6 +412,13 @@ export default function Index() {
             <Text className="fish-tool-name">冰冻水流</Text>
             <Text className="fish-tool-count">{ui.freezeMs > 0 ? '冻结中' : `剩余 ${ui.freezeCharges}`}</Text>
           </View>
+        </View>
+      </View>
+
+      <View className="fish-feedback-row">
+        <Text className="fish-feedback-label">震动反馈</Text>
+        <View className="fish-feedback-toggle" onClick={toggleHaptics} onTap={toggleHaptics}>
+          <Text>{hapticsEnabled ? '已开启' : '已关闭'}</Text>
         </View>
       </View>
 

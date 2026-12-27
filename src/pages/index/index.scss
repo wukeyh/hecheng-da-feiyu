@@ -622,6 +622,29 @@ page {
   font-size: 9px;
 }
 
+.fish-feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 28px;
+  margin-top: 4px;
+  padding: 0 4px;
+  color: rgba(23, 59, 103, 0.62);
+  font-size: 10px;
+}
+
+.fish-feedback-toggle {
+  min-width: 48px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #2f5592;
+  background: rgba(225, 246, 255, 0.92);
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+
 .fish-footer-note {
   display: flex;
   justify-content: space-between;
