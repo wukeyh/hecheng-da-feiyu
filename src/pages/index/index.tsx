@@ -174,7 +174,7 @@ export default function Index() {
       <CustomNavSpace />
       <View className="fish-header">
         <View>
-          <Text className="fish-kicker">DEEP SEA MERGE</Text>
+          <Text className="fish-kicker">鲸鱼娘成长卡</Text>
           <Text className="fish-title">合成大肥鱼</Text>
           <Text className="fish-subtitle">把小鱼养成深海里的大肥鱼</Text>
         </View>
@@ -198,14 +198,14 @@ export default function Index() {
         />
         {canvasInitFailed ? (
           <View className="fish-canvas-error">
-            <Text>水箱暂时没有准备好</Text>
+            <Text>成长场暂时没有准备好</Text>
             <Text className="fish-canvas-error-small">请重新进入这张卡片</Text>
           </View>
         ) : null}
         {ui.status === 'gameover' ? (
           <View className="fish-result-panel">
             <Text className="fish-result-overline">本局结束</Text>
-            <Text className="fish-result-title">水箱满了</Text>
+            <Text className="fish-result-title">成长场满了</Text>
             <Text className="fish-result-score">{ui.score}</Text>
             <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} 连击 · {ui.combo || 0}</Text>
           </View>

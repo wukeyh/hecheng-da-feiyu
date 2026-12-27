@@ -205,7 +205,7 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
   game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
   if (inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
     game.status = 'gameover'
-    game.effectText = '水箱满了'
+    game.effectText = '成长场满了'
     game.effectUntil = game.timeMs + 1800
   }
 }
@@ -352,52 +352,69 @@ const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   ctx.restore()
 }
 const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
-  const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT)
-  bg.addColorStop(0, '#062E43')
-  bg.addColorStop(0.56, '#0B596B')
-  bg.addColorStop(1, '#07384E')
-  ctx.fillStyle = bg
+  ctx.fillStyle = '#DDF6FF'
   ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
-  for (let i = 0; i < 13; i += 1) {
-    const x = 24 + ((i * 71) % 312)
-    const y = 28 + ((i * 97 + game.timeMs * (0.006 + (i % 3) * 0.002)) % 420)
+  ctx.fillStyle = 'rgba(255,247,234,0.74)'
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.lineTo(LOGICAL_WIDTH, 0)
+  ctx.lineTo(LOGICAL_WIDTH, 70)
+  ctx.bezierCurveTo(280, 94, 224, 42, 170, 68)
+  ctx.bezierCurveTo(112, 96, 64, 50, 0, 80)
+  ctx.closePath()
+  ctx.fill()
+  for (let i = 0; i < 11; i += 1) {
+    const x = 18 + ((i * 67) % 324)
+    const y = 30 + ((i * 83 + game.timeMs * (0.004 + (i % 3) * 0.002)) % 398)
     const r = 2 + (i % 3)
-    ctx.strokeStyle = 'rgba(184,243,228,0.22)'
-    ctx.lineWidth = 1
+    ctx.strokeStyle = 'rgba(47,79,145,0.26)'
+    ctx.lineWidth = 1.25
     ctx.beginPath()
     ctx.arc(x, y, r, 0, Math.PI * 2)
     ctx.stroke()
+    if (i % 4 === 0) {
+      ctx.fillStyle = '#FFD86A'
+      ctx.beginPath()
+      ctx.arc(x + 8, y - 5, 2.4, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 }
 
 export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null) => {
   ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
   drawBackground(ctx, game)
-  const tankGradient = ctx.createLinearGradient(0, TANK.top, 0, TANK.bottom)
-  tankGradient.addColorStop(0, 'rgba(19,111,129,0.74)')
-  tankGradient.addColorStop(1, 'rgba(2,35,54,0.95)')
   roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
-  ctx.fillStyle = tankGradient
+  ctx.fillStyle = '#FFF7EA'
   ctx.fill()
-  ctx.strokeStyle = 'rgba(184,243,228,0.72)'
-  ctx.lineWidth = 2
+  ctx.strokeStyle = '#2F4F91'
+  ctx.lineWidth = 3
   ctx.stroke()
 
   ctx.save()
   roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
   ctx.clip()
-  ctx.fillStyle = 'rgba(184,243,228,0.06)'
-  ctx.fillRect(TANK.left, TANK.top, TANK.right - TANK.left, 44)
+  ctx.fillStyle = 'rgba(189,238,255,0.72)'
+  ctx.fillRect(TANK.left, TANK.top, TANK.right - TANK.left, 56)
+  ctx.fillStyle = 'rgba(141,230,240,0.28)'
+  ctx.beginPath()
+  ctx.moveTo(TANK.left, TANK.top + 56)
+  ctx.bezierCurveTo(TANK.left + 72, TANK.top + 46, TANK.left + 128, TANK.top + 68, TANK.left + 190, TANK.top + 54)
+  ctx.bezierCurveTo(TANK.left + 244, TANK.top + 42, TANK.right - 42, TANK.top + 65, TANK.right, TANK.top + 52)
+  ctx.lineTo(TANK.right, TANK.top)
+  ctx.lineTo(TANK.left, TANK.top)
+  ctx.closePath()
+  ctx.fill()
   ctx.setLineDash([6, 6])
-  ctx.strokeStyle = game.dangerMs > 0 ? '#FF6B6B' : 'rgba(255,216,117,0.72)'
-  ctx.lineWidth = 1.5
+  ctx.strokeStyle = game.dangerMs > 0 ? '#FF5A5F' : '#FF9D91'
+  ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(TANK.left, DANGER_LINE)
   ctx.lineTo(TANK.right, DANGER_LINE)
   ctx.stroke()
   ctx.setLineDash([])
-  ctx.fillStyle = 'rgba(255,255,255,0.56)'
-  ctx.font = '600 10px sans-serif'
+  ctx.fillStyle = '#2F4F91'
+  ctx.font = '700 10px sans-serif'
   ctx.fillText('危险线', TANK.left + 10, DANGER_LINE - 7)
 
   const sortedFish = [...game.fish].sort((a, b) => a.y - b.y)
@@ -406,15 +423,15 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
     const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: TANK.top + fishRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
     drawFish(ctx, preview, game.settlingMs > 0 ? 0.36 : 0.95, sprite)
     ctx.setLineDash([4, 7])
-    ctx.strokeStyle = 'rgba(184,243,228,0.45)'
-    ctx.lineWidth = 1
+    ctx.strokeStyle = 'rgba(255,157,145,0.72)'
+    ctx.lineWidth = 1.5
     ctx.beginPath()
     ctx.moveTo(game.aimX, TANK.top + 8)
     ctx.lineTo(game.aimX, TANK.bottom - 6)
     ctx.stroke()
     ctx.setLineDash([])
   }
-  ctx.fillStyle = 'rgba(8,42,58,0.44)'
+  ctx.fillStyle = 'rgba(102,215,231,0.35)'
   ctx.beginPath()
   ctx.moveTo(TANK.left, TANK.bottom - 24)
   ctx.lineTo(TANK.left + 34, TANK.bottom - 45)
@@ -429,23 +446,29 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.lineTo(TANK.left, TANK.bottom)
   ctx.closePath()
   ctx.fill()
+  ctx.fillStyle = 'rgba(47,79,145,0.28)'
+  ctx.beginPath()
+  ctx.arc(TANK.left + 26, TANK.bottom - 22, 4, 0, Math.PI * 2)
+  ctx.arc(TANK.left + 42, TANK.bottom - 28, 2.5, 0, Math.PI * 2)
+  ctx.arc(TANK.right - 32, TANK.bottom - 20, 3.5, 0, Math.PI * 2)
+  ctx.fill()
   drawMergeEffect(ctx, game)
   ctx.restore()
 
   if (game.effectUntil > game.timeMs && game.effectText) {
     const fade = Math.min(1, (game.effectUntil - game.timeMs) / 350)
     ctx.globalAlpha = fade
-    ctx.fillStyle = game.combo > 1 ? '#FFD166' : '#E9FFF8'
+    ctx.fillStyle = game.combo > 1 ? '#FF9D91' : '#2F4F91'
     ctx.font = '700 18px sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(game.effectText, LOGICAL_WIDTH / 2, 58)
     ctx.textAlign = 'left'
     ctx.globalAlpha = 1
   }
-  ctx.fillStyle = 'rgba(233,255,248,0.78)'
+  ctx.fillStyle = 'rgba(47,79,145,0.78)'
   ctx.font = '500 11px sans-serif'
   ctx.textAlign = 'center'
-  const hint = game.status === 'gameover' ? '水箱满了，点击下方重新开始' : game.settlingMs > 0 ? '鱼群正在稳定…' : '拖动瞄准，松手投放'
+  const hint = game.status === 'gameover' ? '成长场满了，点击下方重新开始' : game.settlingMs > 0 ? '鱼群正在稳定…' : '拖动瞄准，松手投放'
   ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
   ctx.textAlign = 'left'
 }

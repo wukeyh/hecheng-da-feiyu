@@ -1,13 +1,17 @@
 /* eslint-disable tailwind/no-arbitrary-font-size */
 page {
-  background: #061f31;
+  background: #dff6ff;
 }
 
 .fish-page {
   min-height: 100vh;
   padding: 18px 16px 20px;
-  color: #e9fff8;
-  background: #061f31;
+  color: #203967;
+  background-color: #dff6ff;
+  background-image: linear-gradient(rgba(221, 246, 255, 0.5), rgba(255, 247, 234, 0.62)), url('../../assets/fat-fish/fat-fish-card-bg-v2.jpg');
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
@@ -25,7 +29,7 @@ page {
 .fish-next-label,
 .fish-footer-note {
   display: block;
-  color: rgba(184, 243, 228, 0.66);
+  color: #5374aa;
   font-size: 10px;
   letter-spacing: 1.4px;
   line-height: 1.4;
@@ -34,7 +38,7 @@ page {
 .fish-title {
   display: block;
   margin-top: 4px;
-  color: #e9fff8;
+  color: #203967;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.15;
@@ -43,7 +47,7 @@ page {
 .fish-subtitle {
   display: block;
   margin-top: 5px;
-  color: rgba(233, 255, 248, 0.64);
+  color: rgba(32, 57, 103, 0.64);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -57,7 +61,7 @@ page {
 .fish-score-value {
   display: block;
   margin-top: 2px;
-  color: #ffd166;
+  color: #f29a45;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.15;
@@ -66,7 +70,7 @@ page {
 .fish-best-value {
   display: block;
   margin-top: 4px;
-  color: rgba(233, 255, 248, 0.52);
+  color: rgba(32, 57, 103, 0.56);
   font-size: 11px;
 }
 
@@ -75,9 +79,13 @@ page {
   width: min(100%, 520px);
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(184, 243, 228, 0.2);
+  border: 3px solid #2f4f91;
   border-radius: 24px;
-  box-shadow: 0 16px 36px rgba(0, 12, 23, 0.3);
+  background-color: rgba(255, 247, 234, 0.36);
+  background-image: url('../../assets/fat-fish/fat-fish-card-bg-v2.jpg');
+  background-position: center 58%;
+  background-size: cover;
+  box-shadow: 0 12px 28px rgba(47, 79, 145, 0.22), 0 0 0 6px rgba(255, 247, 234, 0.72);
 }
 
 .fish-canvas {
@@ -86,7 +94,7 @@ page {
   height: min(126vw, 640px);
   min-height: 420px;
   max-height: 640px;
-  background: #062e43;
+  background: transparent;
 }
 
 .fish-canvas-error,
@@ -103,45 +111,45 @@ page {
 }
 
 .fish-canvas-error {
-  color: #e9fff8;
-  background: rgba(6, 31, 49, 0.84);
+  color: #203967;
+  background: rgba(255, 247, 234, 0.9);
 }
 
 .fish-canvas-error-small {
-  color: rgba(233, 255, 248, 0.62);
+  color: rgba(32, 57, 103, 0.62);
   font-size: 12px;
 }
 
 .fish-result-panel {
   inset: auto 14px 16px;
   padding: 16px 16px 18px;
-  border: 1px solid rgba(255, 209, 102, 0.55);
+  border: 2px solid #2f4f91;
   border-radius: 18px;
-  background: rgba(4, 35, 51, 0.92);
-  box-shadow: 0 12px 30px rgba(0, 12, 23, 0.38);
+  background: rgba(255, 247, 234, 0.96);
+  box-shadow: 0 10px 24px rgba(47, 79, 145, 0.24);
 }
 
 .fish-result-overline {
-  color: #ffd166;
+  color: #f29a45;
   font-size: 11px;
   letter-spacing: 1.2px;
 }
 
 .fish-result-title {
-  color: #e9fff8;
+  color: #203967;
   font-size: 22px;
   font-weight: 700;
 }
 
 .fish-result-score {
-  color: #ffd166;
+  color: #f29a45;
   font-size: 36px;
   font-weight: 700;
   line-height: 1;
 }
 
 .fish-result-detail {
-  color: rgba(233, 255, 248, 0.7);
+  color: rgba(32, 57, 103, 0.7);
   font-size: 12px;
 }
 
@@ -158,8 +166,9 @@ page {
   flex: 0 0 auto;
   min-width: 72px;
   padding: 9px 10px;
-  border-left: 2px solid #ff8a5b;
-  background: rgba(255, 138, 91, 0.09);
+  border: 2px solid #2f4f91;
+  border-radius: 14px;
+  background: rgba(255, 247, 234, 0.82);
 }
 
 .fish-next-name,
@@ -171,14 +180,14 @@ page {
 
 .fish-next-name {
   margin-top: 3px;
-  color: #ffd166;
+  color: #2f4f91;
   font-size: 14px;
   font-weight: 600;
 }
 
 .fish-next-level {
   margin-top: 1px;
-  color: rgba(233, 255, 248, 0.5);
+  color: rgba(32, 57, 103, 0.54);
   font-size: 10px;
 }
 
@@ -188,14 +197,14 @@ page {
 }
 
 .fish-current-name {
-  color: #e9fff8;
+  color: #203967;
   font-size: 13px;
   font-weight: 600;
 }
 
 .fish-action-hint {
   margin-top: 4px;
-  color: rgba(233, 255, 248, 0.62);
+  color: rgba(32, 57, 103, 0.66);
   font-size: 12px;
 }
 
@@ -205,8 +214,8 @@ page {
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  color: #082a3a;
-  background: #ffd166;
+  color: #fff7ea;
+  background: #ff9d91;
   font-size: 13px;
   font-weight: 700;
   line-height: 38px;
@@ -222,6 +231,10 @@ page {
   font-size: 10px;
 }
 
+.fish-footer-note {
+  color: rgba(32, 57, 103, 0.66);
+}
+
 @media (max-width: 380px) {
   .fish-page { padding: 14px 12px 16px; }
   .fish-title { font-size: 23px; }
@@ -234,9 +247,10 @@ page {
   width: min(100%, 520px);
   margin: 16px auto 0;
   padding: 12px 12px 10px;
-  border: 1px solid rgba(184, 243, 228, 0.16);
-  border-radius: 18px;
-  background: rgba(8, 54, 72, 0.6);
+  border: 2px solid #2f4f91;
+  border-radius: 20px;
+  background: rgba(255, 247, 234, 0.86);
+  box-shadow: 0 8px 20px rgba(47, 79, 145, 0.16);
 }
 
 .fat-fish-gallery-head {
@@ -247,13 +261,13 @@ page {
 }
 
 .fat-fish-gallery-title {
-  color: #e9fff8;
+  color: #203967;
   font-size: 13px;
   font-weight: 700;
 }
 
 .fat-fish-gallery-progress {
-  color: rgba(233, 255, 248, 0.55);
+  color: rgba(32, 57, 103, 0.58);
   font-size: 10px;
 }
 
@@ -274,10 +288,10 @@ page {
   aspect-ratio: 1;
   max-width: 72px;
   margin: 0 auto;
-  border: 1px solid rgba(184, 243, 228, 0.24);
+  border: 2px solid rgba(47, 79, 145, 0.42);
   border-radius: 14px;
   background-repeat: no-repeat;
-  background-color: rgba(4, 35, 51, 0.66);
+  background-color: rgba(221, 246, 255, 0.72);
 }
 
 .fat-fish-gallery-image {
@@ -298,7 +312,7 @@ page {
 
 .fat-fish-gallery-level {
   margin-top: 4px;
-  color: #ffd166;
+  color: #f29a45;
   font-size: 10px;
   font-weight: 700;
 }
@@ -306,7 +320,7 @@ page {
 .fat-fish-gallery-name {
   margin-top: 2px;
   overflow: hidden;
-  color: rgba(233, 255, 248, 0.68);
+  color: rgba(32, 57, 103, 0.7);
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -319,10 +333,10 @@ page {
   width: min(100%, 520px);
   margin: 0 auto 12px;
   padding: 10px 14px 10px 10px;
-  border: 1px solid rgba(88, 190, 230, 0.34);
-  border-radius: 20px;
-  background: linear-gradient(115deg, rgba(13, 82, 111, 0.9), rgba(20, 55, 90, 0.62));
-  box-shadow: 0 10px 28px rgba(0, 12, 23, 0.22);
+  border: 3px solid #2f4f91;
+  border-radius: 22px;
+  background: rgba(255, 247, 234, 0.86);
+  box-shadow: 0 10px 26px rgba(47, 79, 145, 0.2), 0 0 0 5px rgba(255, 255, 255, 0.5);
 }
 
 .fat-fish-hero-image {
@@ -330,6 +344,7 @@ page {
   width: 104px;
   height: 104px;
   border-radius: 18px;
+  background: #dff6ff;
 }
 
 .fat-fish-hero-copy {
@@ -343,20 +358,20 @@ page {
 }
 
 .fat-fish-hero-label {
-  color: #ffd166;
+  color: #f29a45;
   font-size: 10px;
   letter-spacing: 1px;
 }
 
 .fat-fish-hero-title {
   margin-top: 5px;
-  color: #f5ffff;
+  color: #203967;
   font-size: 23px;
   font-weight: 800;
 }
 
 .fat-fish-hero-subtitle {
   margin-top: 4px;
-  color: rgba(233, 255, 248, 0.7);
+  color: rgba(32, 57, 103, 0.7);
   font-size: 11px;
 }

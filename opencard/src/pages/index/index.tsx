@@ -1,4 +1,4 @@
-﻿import { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
+import { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
@@ -121,7 +121,7 @@ export default function IndexPage() {
       <View className="card-game-root">
         <View className="card-game-topline">
           <View>
-            <Text className="card-game-kicker">DEEP SEA MERGE</Text>
+            <Text className="card-game-kicker">鲸鱼娘成长卡</Text>
             <Text className="card-game-title">合成大肥鱼</Text>
           </View>
           <View className="card-game-score">
@@ -131,10 +131,10 @@ export default function IndexPage() {
         </View>
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
-          {canvasInitFailed ? <View className="card-game-error"><Text>水箱加载失败，请重进卡片</Text></View> : null}
+          {canvasInitFailed ? <View className="card-game-error"><Text>成长场加载失败，请重进卡片</Text></View> : null}
           {ui.status === 'gameover' ? (
             <View className="card-game-result">
-              <Text className="card-game-result-label">水箱满了</Text>
+              <Text className="card-game-result-label">成长场满了</Text>
               <Text className="card-game-result-score">{ui.score}</Text>
               <Text className="card-game-result-detail">最高 · {fishName(ui.maxLevel)} 历史最高 · {highScore}</Text>
               <View className="card-game-restart" onClick={restart}><Text>再来一局</Text></View>
@@ -144,7 +144,7 @@ export default function IndexPage() {
         <View className="card-game-bottomline">
           <View>
             <Text className="card-game-next-label">下一条 {fishName(ui.nextLevel)}</Text>
-            <Text className="card-game-hint">{ui.settlingMs > 0 ? '鱼群正在稳定…' : ui.status === 'gameover' ? '重新开始挑战' : '点击水箱落点投放'}</Text>
+          <Text className="card-game-hint">{ui.settlingMs > 0 ? '鱼群正在稳定…' : ui.status === 'gameover' ? '重新开始挑战' : '点击成长场落点投放'}</Text>
           </View>
           <Text className="card-game-combo">{ui.combo > 1 ? `连锁 ×${ui.combo}` : '同级相撞会升级'}</Text>
         </View>
