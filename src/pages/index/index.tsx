@@ -19,6 +19,8 @@ import {
   setAim,
   snapshotGame,
   togglePause,
+  activateBubbleShield,
+  activateFreezeFlow,
   updateGame,
   type GameModel,
   type GameSnapshot,
@@ -55,6 +57,7 @@ export default function Index() {
   const lastFrameRef = useRef(0)
   const lastUiRef = useRef(0)
   const lastTouchDropRef = useRef(0)
+  const lastControlActionRef = useRef(0)
   const hiddenRef = useRef(false)
   const loopRef = useRef<(() => void) | null>(null)
   const spriteRef = useRef<any>(null)
@@ -125,10 +128,36 @@ export default function Index() {
   }, [refreshUi, updateAimFromEvent])
 
   const handlePauseToggle = useCallback(() => {
+    const now = Date.now()
+    if (now - lastControlActionRef.current < 250) return
+    lastControlActionRef.current = now
     if (togglePause(gameRef.current)) refreshUi()
   }, [refreshUi])
 
+  const handleBubbleShield = useCallback(() => {
+    const now = Date.now()
+    if (now - lastControlActionRef.current < 250) return
+    lastControlActionRef.current = now
+    if (activateBubbleShield(gameRef.current)) {
+      refreshUi()
+      if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
+    }
+  }, [ctxRef, refreshUi])
+
+  const handleFreezeFlow = useCallback(() => {
+    const now = Date.now()
+    if (now - lastControlActionRef.current < 250) return
+    lastControlActionRef.current = now
+    if (activateFreezeFlow(gameRef.current)) {
+      refreshUi()
+      if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
+    }
+  }, [ctxRef, refreshUi])
+
   const restart = useCallback(() => {
+    const now = Date.now()
+    if (now - lastControlActionRef.current < 250) return
+    lastControlActionRef.current = now
     gameRef.current = createGame(highScore)
     lastFrameRef.current = 0
     lastUiRef.current = 0
@@ -136,8 +165,12 @@ export default function Index() {
     if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [ctxRef, highScore, refreshUi])
 
+  const openGallery = useCallback(() => {
+    setGalleryOpen(true)
+  }, [])
+
   useEffect(() => {
-    const runtimeWindow = (globalThis as any).window
+    const runtimeWindow = typeof window !== 'undefined' ? window : null
     if (!runtimeWindow?.addEventListener) return undefined
     const handleKeyDown = (event: any) => {
       if (event?.key === ' ' || event?.key === 'Enter') {
@@ -253,9 +286,8 @@ export default function Index() {
           onMouseMove={handleTouchMove}
           onClick={handleMouseClick}
         />
-        {ui.effectText ? <View className="fish-effect"><Text>{ui.effectText}</Text></View> : null}
         {ui.status !== 'gameover' ? (
-          <View className="fish-pause-button" onClick={handlePauseToggle}>
+          <View className="fish-pause-button" onClick={handlePauseToggle} onTap={handlePauseToggle}>
             <Text>{ui.status === 'paused' ? '继续' : '暂停'}</Text>
           </View>
         ) : null}
@@ -263,7 +295,7 @@ export default function Index() {
           <View className="fish-pause-panel">
             <Text className="fish-pause-title">游戏已暂停</Text>
             <Text className="fish-pause-detail">当前进度已保留，继续后可以接着投放</Text>
-            <View className="fish-pause-resume" onClick={handlePauseToggle}><Text>继续游戏</Text></View>
+            <View className="fish-pause-resume" onClick={handlePauseToggle} onTap={handlePauseToggle}><Text>继续游戏</Text></View>
           </View>
         ) : null}
         {canvasInitFailed ? (
@@ -295,15 +327,40 @@ export default function Index() {
         <View className="fish-action-copy">
           <View className="fish-current-name"><View className="fish-status-dot" /><Text>当前 · {currentFishName}</Text></View>
         </View>
-        <View className="fish-gallery-button" onClick={() => setGalleryOpen(true)}><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
+        <View className="fish-gallery-button" onClick={openGallery} onTap={openGallery}><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
         {ui.status === 'gameover' && (
-          <View className="fish-restart-button" onClick={restart}><Text>再来一局</Text></View>
+          <View className="fish-restart-button" onClick={restart} onTap={restart}><Text>再来一局</Text></View>
         )}
       </View>
 
+      <View className="fish-tool-row">
+        <View
+          className={`fish-tool-button fish-tool-bubble ${ui.bubbleCharges <= 0 ? 'is-disabled' : ''}`}
+          onClick={handleBubbleShield}
+          onTap={handleBubbleShield}
+        >
+          <Text className="fish-tool-icon">泡</Text>
+          <View className="fish-tool-copy">
+            <Text className="fish-tool-name">泡泡保护</Text>
+            <Text className="fish-tool-count">{ui.bubbleMs > 0 ? '保护中' : `剩余 ${ui.bubbleCharges}`}</Text>
+          </View>
+        </View>
+        <View
+          className={`fish-tool-button fish-tool-freeze ${ui.freezeCharges <= 0 ? 'is-disabled' : ''}`}
+          onClick={handleFreezeFlow}
+          onTap={handleFreezeFlow}
+        >
+          <Text className="fish-tool-icon">冻</Text>
+          <View className="fish-tool-copy">
+            <Text className="fish-tool-name">冰冻水流</Text>
+            <Text className="fish-tool-count">{ui.freezeMs > 0 ? '冻结中' : `剩余 ${ui.freezeCharges}`}</Text>
+          </View>
+        </View>
+      </View>
+
       {galleryOpen ? (
-        <View className="fish-gallery-overlay" onClick={() => setGalleryOpen(false)}>
-          <View className="fish-gallery-sheet" onClick={(event) => event.stopPropagation()}>
+        <View className="fish-gallery-overlay" onClick={() => setGalleryOpen(false)} onTap={() => setGalleryOpen(false)}>
+          <View className="fish-gallery-sheet" onClick={(event) => event.stopPropagation()} onTap={(event) => event.stopPropagation()}>
             <FatFishGallery maxLevel={unlockedLevel} />
           </View>
         </View>

@@ -552,6 +552,76 @@ page {
   box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22);
 }
 
+.fish-tool-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.fish-tool-button {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 7px 9px;
+  border: 1px solid rgba(44, 84, 143, 0.16);
+  border-radius: 15px;
+  box-shadow: 0 3px 8px rgba(41, 82, 132, 0.08);
+}
+
+.fish-tool-button.is-disabled {
+  opacity: 0.45;
+}
+
+.fish-tool-bubble {
+  background: rgba(225, 246, 255, 0.9);
+}
+
+.fish-tool-freeze {
+  background: rgba(232, 240, 255, 0.9);
+}
+
+.fish-tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-right: 7px;
+  border-radius: 50%;
+  color: #fff7ea;
+  background: #2f5592;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.fish-tool-copy {
+  min-width: 0;
+}
+
+.fish-tool-name,
+.fish-tool-count {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-tool-name {
+  color: #173b67;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.fish-tool-count {
+  margin-top: 2px;
+  color: rgba(23, 59, 103, 0.62);
+  font-size: 9px;
+}
+
 .fish-footer-note {
   display: flex;
   justify-content: space-between;
