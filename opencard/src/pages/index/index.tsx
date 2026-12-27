@@ -1,9 +1,8 @@
 import { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
-import { Canvas, Image, Text, View } from '@tarojs/components'
+import { Canvas, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
 import { FAT_FISH_LEVEL_URLS } from '../../lib/fat-fish-assets'
-import whaleGirlLevel8 from '../../assets/fat-fish/levels/level-8.png'
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -20,16 +19,9 @@ import {
 import './index.css'
 
 const CANVAS_ID = 'card-fat-fish-canvas'
-type CardVariant = 'a' | 'b'
-
-const readCardVariant = (): CardVariant => {
-  const search = (globalThis as any)?.location?.search || ''
-  return /(?:\?|&)variant=b(?:&|$)/.test(search) ? 'b' : 'a'
-}
 
 export default function IndexPage() {
   const cardTaroRef = useRef<any>(null)
-  const [variant] = useState<CardVariant>(readCardVariant)
   const [highScore, setHighScore] = useState(0)
   const highScoreRef = useRef(0)
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(createGame()))
@@ -126,7 +118,7 @@ export default function IndexPage() {
 
   return (
     <View className="widget-root">
-      <View className={`card-game-root card-game-root--${variant}`}>
+      <View className="card-game-root">
         <View className="card-game-topline">
           <View>
             <Text className="card-game-kicker">鲸鱼娘成长卡</Text>
@@ -137,25 +129,6 @@ export default function IndexPage() {
             <Text className="card-game-score-value">{ui.score}</Text>
           </View>
         </View>
-        {variant === 'b' ? (
-          <View className="card-companion-banner">
-            <View className="card-companion-avatar-wrap">
-              <Image className="card-companion-avatar" src={whaleGirlLevel8} mode="aspectFit" />
-            </View>
-            <View className="card-companion-copy">
-              <Text className="card-companion-eyebrow">鲸鱼娘陪你玩</Text>
-              <Text className="card-companion-message">把两条同级小鱼碰在一起吧</Text>
-            </View>
-            <View className="card-companion-mood">
-              <Text className="card-companion-mood-icon">✦</Text>
-              <Text className="card-companion-mood-label">好心情</Text>
-            </View>
-            <View className="card-companion-next">
-              <Text className="card-companion-next-label">下一条</Text>
-              <Text className="card-companion-next-value">{fishName(ui.nextLevel)}</Text>
-            </View>
-          </View>
-        ) : null}
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
           {canvasInitFailed ? <View className="card-game-error"><Text>成长场加载失败，请重进卡片</Text></View> : null}
