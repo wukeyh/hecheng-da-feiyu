@@ -190,7 +190,8 @@ export default function IndexPage() {
               <Text className="card-game-result-label">{ui.gameOverReason === 'manual' ? '主动结束' : '成长场满了'}</Text>
               <Text className="card-game-result-score">{ui.score}</Text>
               <Text className="card-game-result-detail">最高 · {fishName(ui.maxLevel)} · Combo {ui.maxCombo}</Text>
-              <Text className="card-game-result-detail">基础分 {ui.mergeScore} · 连锁 {ui.comboBonus} · {formatDuration(ui.timeMs)}</Text>
+              <Text className="card-game-result-detail">基础分 {ui.mergeScore} · 连锁 {ui.comboBonus}</Text>
+              <Text className="card-game-result-detail">投放 {ui.totalDrops} · 合成 {ui.merges} · {formatDuration(ui.timeMs)}</Text>
               <View className="card-game-restart" onClick={restart}><Text>再来一局</Text></View>
             </View>
           ) : null}
