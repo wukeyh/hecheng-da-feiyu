@@ -176,6 +176,7 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
   const dtMs = Math.min(32, Math.max(0, deltaMs))
   const dt = dtMs / 1000
   game.timeMs += dtMs
+  if (game.combo > 0 && game.timeMs - game.lastMergeAt >= COMBO_WINDOW_MS) game.combo = 0
   game.settlingMs = Math.max(0, game.settlingMs - dtMs)
   game.fish.forEach((fish) => {
     fish.vy += 760 * dt
@@ -394,6 +395,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
   ctx.textAlign = 'left'
 }
+
 
 
 
