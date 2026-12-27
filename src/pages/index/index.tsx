@@ -250,9 +250,9 @@ export default function Index() {
       </View>
 
       {galleryOpen ? (
-        <View className="fish-gallery-overlay">
-          <View className="fish-gallery-sheet">
-            <FatFishGallery maxLevel={unlockedLevel} onClose={() => setGalleryOpen(false)} />
+        <View className="fish-gallery-overlay" onClick={() => setGalleryOpen(false)}>
+          <View className="fish-gallery-sheet" onClick={(event) => event.stopPropagation()}>
+            <FatFishGallery maxLevel={unlockedLevel} />
           </View>
         </View>
       ) : null}

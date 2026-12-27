@@ -180,9 +180,9 @@ export default function IndexPage() {
           <View className="card-game-gallery" onClick={() => setGalleryOpen(true)}><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
         </View>
         {galleryOpen ? (
-          <View className="card-gallery-overlay">
-            <View className="card-gallery-sheet">
-              <FatFishGallery maxLevel={unlockedLevel} onClose={() => setGalleryOpen(false)} />
+          <View className="card-gallery-overlay" onClick={() => setGalleryOpen(false)}>
+            <View className="card-gallery-sheet" onClick={(event) => event.stopPropagation()}>
+              <FatFishGallery maxLevel={unlockedLevel} />
             </View>
           </View>
         ) : null}
