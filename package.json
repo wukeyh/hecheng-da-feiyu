@@ -22,6 +22,7 @@
     "dev:h5": "lsof -ti:10086 | xargs kill -9 2>/dev/null; NODE_OPTIONS='--max-old-space-size=6144' vibecoding dev-watch --target taro",
     "dev": "bash scripts/dev_run.sh",
     "lint": "vibecoding lint --target taro",
+    "test:fat-fish": "tsx scripts/fat-fish-game-smoke.ts",
     "verify": "vibecoding verify --target taro --auto-start --full",
     "check-runtime-errors": "vibecoding verify --target taro --runtime-only",
     "check-routes": "vibecoding validate routes --target taro",
