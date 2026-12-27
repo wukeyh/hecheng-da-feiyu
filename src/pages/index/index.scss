@@ -87,7 +87,7 @@ page {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 20;
+  z-index: 1000;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -101,6 +101,7 @@ page {
   right: 16px;
   bottom: 24px;
   left: 16px;
+  z-index: 1;
   width: auto;
   max-height: 72vh;
   min-height: 252px;
@@ -109,7 +110,7 @@ page {
   overflow: hidden;
   border: 1px solid rgba(44, 84, 143, 0.14);
   border-radius: 24px;
-  background: rgba(255, 248, 236, 0.98);
+  background: #fff8ec;
   box-shadow: 0 -10px 30px rgba(41, 82, 132, 0.2);
 }
 
@@ -139,6 +140,25 @@ page {
 
 .fish-gallery-sheet .fat-fish-gallery {
   padding: 0 12px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-head {
+  margin-top: 14px;
+  margin-right: 12px;
+  margin-left: 12px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-list {
+  margin-right: 12px;
+  margin-left: 12px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-title {
+  position: relative;
+  top: 4px;
+  left: 12px;
 }
 
 .fat-fish-gallery-title {
