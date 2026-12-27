@@ -121,7 +121,6 @@ export default function IndexPage() {
       <View className="card-game-root">
         <View className="card-game-topline">
           <View className="card-game-header-copy">
-            <View className="card-game-kicker"><View className="card-game-kicker-dot" /><Text>鲸鱼娘成长卡</Text></View>
             <Text className="card-game-title">合成大肥鱼</Text>
             <Text className="card-game-subtitle">把小鲸娘一路合成到大肥鱼</Text>
           </View>
