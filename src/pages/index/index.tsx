@@ -352,6 +352,7 @@ export default function Index() {
             <Text className="fish-result-detail">最高 Combo · {ui.maxCombo} · 投放 {ui.totalDrops} 次</Text>
             <Text className="fish-result-detail">合成基础分 · {ui.mergeScore} · 连锁奖励 · {ui.comboBonus}</Text>
             <Text className="fish-result-detail">本局时长 · {formatDuration(ui.timeMs)}</Text>
+            <View className="fish-result-restart" onClick={restart}><Text>再来一局</Text></View>
           </View>
         ) : null}
       </View>
@@ -369,9 +370,6 @@ export default function Index() {
           <View className="fish-current-name"><View className="fish-status-dot" /><Text>当前 · {currentFishName}</Text></View>
         </View>
         <View className="fish-gallery-button" onClick={() => setGalleryOpen(true)}><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
-        {ui.status === 'gameover' && (
-          <View className="fish-restart-button" onClick={restart}><Text>再来一局</Text></View>
-        )}
       </View>
 
 
