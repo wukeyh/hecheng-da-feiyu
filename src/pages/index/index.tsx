@@ -69,6 +69,7 @@ export default function Index() {
   const [unlockedLevel, setUnlockedLevel] = useState(readUnlockedLevel)
   const [hapticsEnabled, setHapticsEnabled] = useState(readHapticsEnabled)
   const [galleryOpen, setGalleryOpen] = useState(false)
+  const [restartConfirmOpen, setRestartConfirmOpen] = useState(false)
   const gameRef = useRef<GameModel>(createGame(readHighScore()))
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(gameRef.current))
   const lastFrameRef = useRef(0)
@@ -199,12 +200,19 @@ export default function Index() {
   }, [hapticsEnabled])
 
   const restart = useCallback(() => {
+    setRestartConfirmOpen(false)
     gameRef.current = createGame(highScore)
     lastFrameRef.current = 0
     lastUiRef.current = 0
     refreshUi()
     if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [ctxRef, highScore, refreshUi])
+
+  const requestRestart = useCallback(() => {
+    if (gameRef.current.status === 'playing' && gameRef.current.totalDrops > 0) setRestartConfirmOpen(true)
+  }, [])
+
+  const cancelRestart = useCallback(() => setRestartConfirmOpen(false), [])
 
   useEffect(() => {
     const runtimeWindow = typeof window !== 'undefined' ? window : null
@@ -322,6 +330,25 @@ export default function Index() {
           onMouseMove={handleTouchMove}
           onClick={handleMouseClick}
         />
+        {ui.status === 'playing' && ui.totalDrops > 0 ? (
+          <View className="fish-restart-trigger" onClick={requestRestart}>
+            <Text className="fish-restart-trigger-icon">↻</Text>
+            <Text>重开</Text>
+          </View>
+        ) : null}
+        {restartConfirmOpen && ui.status === 'playing' ? (
+          <View className="fish-restart-confirm">
+            <View className="fish-restart-confirm-card">
+              <Text className="fish-restart-confirm-kicker">重新挑战</Text>
+              <Text className="fish-restart-confirm-title">要重开本局吗？</Text>
+              <Text className="fish-restart-confirm-detail">当前进度、分数和连锁都会清空</Text>
+              <View className="fish-restart-confirm-actions">
+                <View className="fish-restart-confirm-cancel" onClick={cancelRestart}><Text>继续游戏</Text></View>
+                <View className="fish-restart-confirm-submit" onClick={restart}><Text>重开本局</Text></View>
+              </View>
+            </View>
+          </View>
+        ) : null}
         {ui.effectText ? <View className="fish-effect"><Text>{ui.effectText}</Text></View> : null}
         {ui.goalPromptVisible ? (
           <View className="fish-goal-panel">

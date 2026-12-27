@@ -48,6 +48,7 @@ export default function IndexPage() {
   const [unlockedLevel, setUnlockedLevel] = useState(() => readStorageNumber(UNLOCKED_LEVEL_KEY))
   const unlockedLevelRef = useRef(readStorageNumber(UNLOCKED_LEVEL_KEY))
   const [galleryOpen, setGalleryOpen] = useState(false)
+  const [restartConfirmOpen, setRestartConfirmOpen] = useState(false)
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(createGame()))
   const gameRef = useRef<GameModel>(createGame())
   const lastFrameRef = useRef(0)
@@ -93,11 +94,18 @@ export default function IndexPage() {
   }, [canvasRectRef, refreshUi])
 
   const restart = useCallback(() => {
+    setRestartConfirmOpen(false)
     gameRef.current = createGame(highScoreRef.current)
     lastFrameRef.current = 0
     refreshUi()
     if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [ctxRef, refreshUi])
+
+  const requestRestart = useCallback(() => {
+    if (gameRef.current.status === 'playing' && gameRef.current.totalDrops > 0) setRestartConfirmOpen(true)
+  }, [])
+
+  const cancelRestart = useCallback(() => setRestartConfirmOpen(false), [])
 
   const handleGoalContinue = useCallback(() => {
     if (continueAfterGoal(gameRef.current)) refreshUi()
@@ -172,6 +180,25 @@ export default function IndexPage() {
         </View>
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
+          {ui.status === 'playing' && ui.totalDrops > 0 ? (
+            <View className="card-game-restart-trigger" onClick={requestRestart}>
+              <Text className="card-game-restart-trigger-icon">↻</Text>
+              <Text>重开</Text>
+            </View>
+          ) : null}
+          {restartConfirmOpen && ui.status === 'playing' ? (
+            <View className="card-game-restart-confirm">
+              <View className="card-game-restart-confirm-card">
+                <Text className="card-game-restart-confirm-kicker">重新挑战</Text>
+                <Text className="card-game-restart-confirm-title">要重开本局吗？</Text>
+                <Text className="card-game-restart-confirm-detail">当前进度、分数和连锁都会清空</Text>
+                <View className="card-game-restart-confirm-actions">
+                  <View className="card-game-restart-confirm-cancel" onClick={cancelRestart}><Text>继续游戏</Text></View>
+                  <View className="card-game-restart-confirm-submit" onClick={restart}><Text>重开本局</Text></View>
+                </View>
+              </View>
+            </View>
+          ) : null}
           {ui.effectText ? <View className="card-game-effect"><Text>{ui.effectText}</Text></View> : null}
           {canvasInitFailed ? <View className="card-game-error"><Text>成长场加载失败，请重进卡片</Text></View> : null}
           {ui.goalPromptVisible ? (

@@ -431,6 +431,105 @@ page {
   text-align: center;
 }
 
+.fish-restart-trigger {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 46px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid rgba(47, 85, 146, 0.28);
+  border-radius: 999px;
+  color: #2f5592;
+  background: rgba(255, 247, 234, 0.9);
+  box-shadow: 0 5px 12px rgba(41, 82, 132, 0.14);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-restart-trigger-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.fish-restart-confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(23, 59, 103, 0.2);
+}
+
+.fish-restart-confirm-card {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  width: 280px;
+  max-width: 100%;
+  padding: 20px 18px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 22px;
+  background: rgba(255, 252, 241, 0.98);
+  box-shadow: 0 14px 30px rgba(23, 59, 103, 0.24), inset 0 0 0 3px rgba(255, 255, 255, 0.34);
+  text-align: center;
+}
+
+.fish-restart-confirm-kicker {
+  color: #d78b41;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.fish-restart-confirm-title {
+  color: #173b67;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.fish-restart-confirm-detail {
+  color: rgba(23, 59, 103, 0.66);
+  font-size: 12px;
+}
+
+.fish-restart-confirm-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 5px;
+}
+
+.fish-restart-confirm-cancel,
+.fish-restart-confirm-submit {
+  flex: 1 1 0;
+  padding: 10px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-restart-confirm-cancel {
+  color: #2f5592;
+  background: #e1f6ff;
+}
+
+.fish-restart-confirm-submit {
+  color: #fff7ea;
+  background: #ff9b8e;
+  box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22);
+}
+
 .fish-goal-panel {
   position: absolute;
   inset: 50% 18px auto;
