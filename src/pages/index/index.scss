@@ -573,6 +573,77 @@ page {
   font-size: 9px;
 }
 
+/* Align the real mobile card with the A layout while keeping the game canvas live. */
+.fish-page {
+  padding-right: 0;
+  padding-left: 0;
+  background-attachment: scroll;
+}
+
+.fish-header {
+  margin-bottom: 10px;
+  padding: 10px 11px 11px;
+  border-color: rgba(47, 79, 145, 0.3);
+  background: rgba(255, 247, 234, 0.93);
+  box-shadow: 0 8px 18px rgba(47, 79, 145, 0.15);
+}
+
+.fish-stage {
+  box-shadow: 0 12px 28px rgba(47, 79, 145, 0.24), 0 0 0 5px rgba(255, 247, 234, 0.76);
+}
+
+.fish-canvas {
+  height: min(124vw, 460px);
+  min-height: 410px;
+  max-height: 460px;
+}
+
+.fish-control-row {
+  min-height: 60px;
+  margin-top: 10px;
+  padding: 8px 0;
+  gap: 8px;
+  border-radius: 0 0 16px 16px;
+  background: rgba(255, 247, 234, 0.58);
+}
+
+.fish-next-box,
+.fish-action-copy,
+.fish-gallery-button,
+.fish-restart-button {
+  box-sizing: border-box;
+}
+
+.fish-next-box {
+  min-width: 74px;
+  padding: 7px 8px;
+}
+
+.fish-action-copy {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fish-action-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-gallery-button {
+  min-width: 78px;
+  padding: 0 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fish-footer-note {
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border-radius: 0 0 12px 12px;
+  background: rgba(255, 247, 234, 0.5);
+}
+
 @media (max-height: 760px) {
   .fish-page {
     padding-top: 8px;
@@ -599,9 +670,9 @@ page {
   }
 
   .fish-canvas {
-    height: min(106vw, 390px);
-    min-height: 320px;
-    max-height: 390px;
+    height: min(112vw, 420px);
+    min-height: 360px;
+    max-height: 420px;
   }
 
   .fat-fish-gallery {
