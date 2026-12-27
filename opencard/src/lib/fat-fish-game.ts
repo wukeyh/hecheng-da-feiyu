@@ -1,4 +1,4 @@
-﻿import { COMBO_WINDOW_MS, DANGER_GRACE_MS, DROP_WEIGHT_PHASES, FISH_LEVELS, MAX_LEVEL, SETTLING_WINDOW_MS, clampFishLevel } from './fat-fish-config'
+import { COMBO_WINDOW_MS, DANGER_GRACE_MS, DROP_WEIGHT_PHASES, FISH_LEVELS, MAX_LEVEL, SETTLING_WINDOW_MS, clampFishLevel } from './fat-fish-config'
 
 export { MAX_LEVEL } from './fat-fish-config'
 export type GameStatus = 'ready' | 'playing' | 'gameover'
@@ -230,7 +230,7 @@ const drawFish = (ctx: CanvasRenderingContext2D, fish: Fish, alpha = 1, sprite: 
     const cellHeight = sprite.height / rows
     const column = fish.level % columns
     const row = Math.floor(fish.level / columns)
-    const size = radius * 2.25
+    const size = radius * 2.8
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.translate(fish.x, fish.y)
