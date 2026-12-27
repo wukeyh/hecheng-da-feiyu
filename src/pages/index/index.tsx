@@ -4,6 +4,7 @@ import { Canvas, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
 import { FatFishGallery } from '@/components/fat-fish-gallery'
+import { FatFishHero } from '@/components/fat-fish-hero'
 import whaleGirlSpriteUrl from '@/assets/fat-fish/whale-girl-levels.png'
 
 import { getPointerPoint } from '@/lib/pointer'
@@ -175,6 +176,8 @@ export default function Index() {
           <Text className="fish-best-value">最高 {highScore}</Text>
         </View>
       </View>
+
+      <FatFishHero />
 
       <View className="fish-stage">
         <Canvas
