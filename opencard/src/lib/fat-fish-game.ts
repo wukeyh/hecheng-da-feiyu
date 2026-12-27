@@ -223,29 +223,32 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, width: n
 
 const drawFish = (ctx: CanvasRenderingContext2D, fish: Fish, alpha = 1, sprite: any = null) => {
   const radius = fishRadius(fish.level)
-  if (sprite) {
-    const columns = 4
-    const rows = 2
-    const cellWidth = sprite.width / columns
-    const cellHeight = sprite.height / rows
-    const column = fish.level % columns
-    const row = Math.floor(fish.level / columns)
+  const levelSprite = Array.isArray(sprite) ? sprite[fish.level] : null
+  if (levelSprite) {
     const size = radius * 2.8
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.translate(fish.x, fish.y)
     ctx.rotate(fish.rotation)
-    ctx.drawImage(
-      sprite,
-      column * cellWidth,
-      row * cellHeight,
-      cellWidth,
-      cellHeight,
-      -size / 2,
-      -size / 2,
-      size,
-      size,
-    )
+    ctx.drawImage(levelSprite, -size / 2, -size / 2, size, size)
+    ctx.restore()
+    return
+  }
+  if (sprite && !Array.isArray(sprite)) {
+    const columns = 4
+    const rows = 2
+    const column = fish.level % columns
+    const row = Math.floor(fish.level / columns)
+    const sourceX = Math.floor(column * sprite.width / columns)
+    const sourceY = Math.floor(row * sprite.height / rows)
+    const sourceRight = Math.floor((column + 1) * sprite.width / columns)
+    const sourceBottom = Math.floor((row + 1) * sprite.height / rows)
+    const size = radius * 2.8
+    ctx.save()
+    ctx.globalAlpha = alpha
+    ctx.translate(fish.x, fish.y)
+    ctx.rotate(fish.rotation)
+    ctx.drawImage(sprite, sourceX, sourceY, sourceRight - sourceX, sourceBottom - sourceY, -size / 2, -size / 2, size, size)
     ctx.restore()
     return
   }

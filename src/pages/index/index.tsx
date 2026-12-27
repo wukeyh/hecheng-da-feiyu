@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
 import { FatFishGallery } from '@/components/fat-fish-gallery'
 import { FatFishHero } from '@/components/fat-fish-hero'
-import whaleGirlSpriteUrl from '@/assets/fat-fish/whale-girl-levels.png'
+import { FAT_FISH_LEVEL_URLS } from '@/lib/fat-fish-assets'
 
 import { getPointerPoint } from '@/lib/pointer'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '@/lib/canvas-game'
@@ -111,6 +111,7 @@ export default function Index() {
 
   useEffect(() => {
     if (!canvasReady || !canvasRef.current || !ctxRef.current) return undefined
+    let cancelled = false
     const canvas = canvasRef.current as any
     const ctx = ctxRef.current
     let pixelRatio = 1
@@ -123,17 +124,23 @@ export default function Index() {
     canvas.height = LOGICAL_HEIGHT * pixelRatio
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
-    const sprite = canvas.createImage?.()
-      || ((globalThis as any).Image ? new (globalThis as any).Image() : null)
-    if (sprite) {
-      sprite.onload = () => {
-        spriteRef.current = sprite
-        drawGame(ctx, gameRef.current, sprite)
+    const loadSprite = (asset: any) => new Promise<any>((resolve) => {
+      const image = canvas.createImage?.()
+        || ((globalThis as any).Image ? new (globalThis as any).Image() : null)
+      if (!image) {
+        resolve(null)
+        return
       }
-      sprite.src = typeof whaleGirlSpriteUrl === 'string'
-        ? whaleGirlSpriteUrl
-        : (whaleGirlSpriteUrl as any)?.default || whaleGirlSpriteUrl
-    }
+      image.onload = () => resolve(image)
+      image.onerror = () => resolve(null)
+      image.src = typeof asset === 'string' ? asset : asset?.default || asset
+    })
+    Promise.all(FAT_FISH_LEVEL_URLS.map(loadSprite)).then((sprites) => {
+      if (cancelled) return
+      const readySprites = sprites.every(Boolean) ? sprites : null
+      spriteRef.current = readySprites
+      drawGame(ctx, gameRef.current, readySprites)
+    })
 
     const loop = (timestamp = 0) => {
       if (hiddenRef.current) return
@@ -152,6 +159,7 @@ export default function Index() {
     drawGame(ctx, gameRef.current)
     scheduleNextFrame(loop)
     return () => {
+      cancelled = true
       loopRef.current = null
       cancelScheduledFrame()
     }

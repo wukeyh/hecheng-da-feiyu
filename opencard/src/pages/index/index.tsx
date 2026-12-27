@@ -2,7 +2,7 @@
 import { Canvas, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
-import whaleGirlSpriteUrl from '../../assets/fat-fish/whale-girl-levels.png'
+import { FAT_FISH_LEVEL_URLS } from '../../lib/fat-fish-assets'
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -73,23 +73,30 @@ export default function IndexPage() {
 
   useEffect(() => {
     if (!canvasReady || !canvasRef.current || !ctxRef.current) return undefined
+    let cancelled = false
     const canvas = canvasRef.current as any
     const ctx = ctxRef.current
     const pixelRatio = cardTaroRef.current?.getSystemInfoSync?.()?.pixelRatio || 1
     canvas.width = LOGICAL_WIDTH * pixelRatio
     canvas.height = LOGICAL_HEIGHT * pixelRatio
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-    const sprite = canvas.createImage?.()
-      || ((globalThis as any).Image ? new (globalThis as any).Image() : null)
-    if (sprite) {
-      sprite.onload = () => {
-        spriteRef.current = sprite
-        drawGame(ctx, gameRef.current, sprite)
+    const loadSprite = (asset: any) => new Promise<any>((resolve) => {
+      const sprite = canvas.createImage?.()
+        || ((globalThis as any).Image ? new (globalThis as any).Image() : null)
+      if (!sprite) {
+        resolve(null)
+        return
       }
-      sprite.src = typeof whaleGirlSpriteUrl === 'string'
-        ? whaleGirlSpriteUrl
-        : (whaleGirlSpriteUrl as any)?.default || whaleGirlSpriteUrl
-    }
+      sprite.onload = () => resolve(sprite)
+      sprite.onerror = () => resolve(null)
+      sprite.src = typeof asset === 'string' ? asset : asset?.default || asset
+    })
+    Promise.all(FAT_FISH_LEVEL_URLS.map(loadSprite)).then((sprites) => {
+      if (cancelled) return
+      const readySprites = sprites.every(Boolean) ? sprites : null
+      spriteRef.current = readySprites
+      drawGame(ctx, gameRef.current, readySprites)
+    })
     const loop = (timestamp = 0) => {
       if (hiddenRef.current) return
       const previous = lastFrameRef.current || timestamp
@@ -106,7 +113,7 @@ export default function IndexPage() {
     loopRef.current = () => loop(0)
     drawGame(ctx, gameRef.current)
     scheduleNextFrame(loop)
-    return () => { loopRef.current = null; cancelScheduledFrame() }
+    return () => { cancelled = true; loopRef.current = null; cancelScheduledFrame() }
   }, [cancelScheduledFrame, canvasReady, canvasRef, ctxRef, refreshUi, scheduleNextFrame])
 
   return (
