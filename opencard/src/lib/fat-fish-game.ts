@@ -80,7 +80,7 @@ export const createGame = (highScore = 0): GameModel => ({
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
   score: game.score, maxLevel: game.maxLevel, combo: game.combo, status: game.status,
   currentLevel: game.currentLevel, nextLevel: game.nextLevel, dangerMs: game.dangerMs,
-  settlingMs: game.settlingMs, effectText: game.effectText,
+  settlingMs: game.settlingMs, effectText: game.timeMs < game.effectUntil ? game.effectText : '',
 })
 
 export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.settlingMs <= 0

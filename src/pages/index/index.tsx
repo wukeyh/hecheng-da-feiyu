@@ -3,6 +3,7 @@ import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Image, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
+import { FatFishGallery } from '@/components/fat-fish-gallery'
 import { FAT_FISH_LEVEL_URLS, FAT_FISH_PLAYFIELD_BG_URL } from '@/lib/fat-fish-assets'
 
 import { getPointerPoint } from '@/lib/pointer'
@@ -26,6 +27,7 @@ import './index.scss'
 
 const CANVAS_ID = 'fat-fish-canvas'
 const HIGH_SCORE_KEY = 'fat-fish-high-score'
+const UNLOCKED_LEVEL_KEY = 'fat-fish-unlocked-level'
 
 const readHighScore = () => {
   try {
@@ -35,8 +37,18 @@ const readHighScore = () => {
   }
 }
 
+const readUnlockedLevel = () => {
+  try {
+    return Number((Taro as any).getStorageSync(UNLOCKED_LEVEL_KEY) || 0)
+  } catch {
+    return 0
+  }
+}
+
 export default function Index() {
   const [highScore, setHighScore] = useState(readHighScore)
+  const [unlockedLevel, setUnlockedLevel] = useState(readUnlockedLevel)
+  const [galleryOpen, setGalleryOpen] = useState(false)
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(createGame(readHighScore())))
   const gameRef = useRef<GameModel>(createGame(readHighScore()))
   const lastFrameRef = useRef(0)
@@ -45,6 +57,7 @@ export default function Index() {
   const loopRef = useRef<(() => void) | null>(null)
   const spriteRef = useRef<any>(null)
   const backgroundRef = useRef<any>(null)
+  const unlockedLevelRef = useRef(readUnlockedLevel())
   const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed } = useCanvas2D({
     canvasId: CANVAS_ID,
     logicalWidth: LOGICAL_WIDTH,
@@ -61,6 +74,15 @@ export default function Index() {
         (Taro as any).setStorageSync(HIGH_SCORE_KEY, gameRef.current.score)
       } catch {
         // 本地存储不可用时仍保持本局可玩
+      }
+    }
+    if (gameRef.current.maxLevel > unlockedLevelRef.current) {
+      unlockedLevelRef.current = gameRef.current.maxLevel
+      setUnlockedLevel(gameRef.current.maxLevel)
+      try {
+        (Taro as any).setStorageSync(UNLOCKED_LEVEL_KEY, gameRef.current.maxLevel)
+      } catch {
+        // 图鉴状态不可保存时仍保持本局可玩
       }
     }
   }, [highScore])
@@ -192,6 +214,7 @@ export default function Index() {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         />
+        {ui.effectText ? <View className="fish-effect"><Text>{ui.effectText}</Text></View> : null}
         {canvasInitFailed ? (
           <View className="fish-canvas-error">
             <Text>成长场暂时没有准备好</Text>
@@ -220,11 +243,20 @@ export default function Index() {
         <View className="fish-action-copy">
           <View className="fish-current-name"><View className="fish-status-dot" /><Text>当前 · {currentFishName}</Text></View>
         </View>
-        <View className="fish-gallery-button"><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
+        <View className="fish-gallery-button" onClick={() => setGalleryOpen(true)}><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
         {ui.status === 'gameover' && (
           <View className="fish-restart-button" onClick={restart}><Text>再来一局</Text></View>
         )}
       </View>
+
+      {galleryOpen ? (
+        <View className="fish-gallery-overlay">
+          <View className="fish-gallery-sheet">
+            <View className="fish-gallery-close" onClick={() => setGalleryOpen(false)}><Text>关闭</Text></View>
+            <FatFishGallery maxLevel={unlockedLevel} />
+          </View>
+        </View>
+      ) : null}
 
     </View>
   )

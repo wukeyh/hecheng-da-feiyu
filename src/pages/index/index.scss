@@ -11,6 +11,7 @@ page {
 }
 
 .fish-page {
+  position: relative;
   width: calc(100% - 20px);
   max-width: 520px;
   min-height: 100vh;
@@ -61,6 +62,126 @@ page {
   font-size: 10px;
   line-height: 1.3;
   letter-spacing: 1px;
+}
+
+.fish-effect {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: 4;
+  margin-left: -68px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #2f5592;
+  background: rgba(255, 247, 234, 0.92);
+  box-shadow: 0 6px 14px rgba(41, 82, 132, 0.16);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fish-gallery-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(23, 59, 103, 0.28);
+}
+
+.fish-gallery-sheet {
+  position: relative;
+  width: 100%;
+  max-height: 72vh;
+  padding: 18px 14px 20px;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: rgba(255, 248, 236, 0.98);
+  box-shadow: 0 -10px 30px rgba(41, 82, 132, 0.2);
+}
+
+.fish-gallery-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #2f5592;
+  background: #e1f6ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fat-fish-gallery-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px 10px;
+}
+
+.fat-fish-gallery-title {
+  color: #173b67;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.fat-fish-gallery-progress {
+  color: #7891a8;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.fat-fish-gallery-item {
+  min-width: 0;
+  padding: 8px 4px 9px;
+  border-radius: 15px;
+  text-align: center;
+  background: rgba(225, 246, 255, 0.78);
+}
+
+.fat-fish-gallery-item.is-locked {
+  opacity: 0.42;
+}
+
+.fat-fish-gallery-sprite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+}
+
+.fat-fish-gallery-image {
+  display: block;
+  width: 58px;
+  height: 58px;
+}
+
+.fat-fish-gallery-level,
+.fat-fish-gallery-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fat-fish-gallery-level {
+  margin-top: 3px;
+  color: #7891a8;
+  font-size: 9px;
+}
+
+.fat-fish-gallery-name {
+  margin-top: 2px;
+  color: #173b67;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .fish-title {

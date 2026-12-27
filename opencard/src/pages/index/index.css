@@ -335,3 +335,130 @@
   font-size: 9px;
 }
 
+.card-game-root {
+  position: relative;
+}
+
+.card-game-effect {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  z-index: 4;
+  margin-left: -58px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #2f4f91;
+  background: rgba(255, 247, 234, 0.92);
+  box-shadow: 0 5px 12px rgba(47, 79, 145, 0.14);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.card-gallery-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+  background: rgba(23, 59, 103, 0.28);
+}
+
+.card-gallery-sheet {
+  position: relative;
+  width: 100%;
+  height: 236px;
+  margin-top: auto;
+  padding: 12px 10px 10px;
+  overflow: hidden;
+  border: 2px solid rgba(47, 79, 145, 0.18);
+  border-radius: 18px;
+  background: rgba(255, 248, 236, 0.98);
+  box-shadow: 0 12px 24px rgba(47, 79, 145, 0.2);
+}
+
+.card-gallery-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #2f4f91;
+  background: #e1f6ff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.fat-fish-gallery-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px 8px;
+}
+
+.fat-fish-gallery-title {
+  color: #203967;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.fat-fish-gallery-progress {
+  color: #7891a8;
+  font-size: 9px;
+}
+
+.fat-fish-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.fat-fish-gallery-item {
+  min-width: 0;
+  padding: 5px 3px 6px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(225, 246, 255, 0.72);
+}
+
+.fat-fish-gallery-item.is-locked {
+  opacity: 0.42;
+}
+
+.fat-fish-gallery-sprite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+}
+
+.fat-fish-gallery-image {
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+
+.fat-fish-gallery-level,
+.fat-fish-gallery-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fat-fish-gallery-level {
+  margin-top: 2px;
+  color: #7891a8;
+  font-size: 8px;
+}
+
+.fat-fish-gallery-name {
+  margin-top: 2px;
+  color: #203967;
+  font-size: 9px;
+  font-weight: 700;
+}
+

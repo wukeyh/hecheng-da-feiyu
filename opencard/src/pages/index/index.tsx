@@ -1,8 +1,9 @@
-import { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
+import Taro, { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Image, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
 import { FAT_FISH_LEVEL_URLS, FAT_FISH_PLAYFIELD_BG_URL } from '../../lib/fat-fish-assets'
+import { FatFishGallery } from '../../components/fat-fish-gallery'
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -19,11 +20,24 @@ import {
 import './index.css'
 
 const CANVAS_ID = 'card-fat-fish-canvas'
+const HIGH_SCORE_KEY = 'fat-fish-high-score'
+const UNLOCKED_LEVEL_KEY = 'fat-fish-unlocked-level'
+
+const readStorageNumber = (key: string) => {
+  try {
+    return Number((Taro as any).getStorageSync(key) || 0)
+  } catch {
+    return 0
+  }
+}
 
 export default function IndexPage() {
   const cardTaroRef = useRef<any>(null)
-  const [highScore, setHighScore] = useState(0)
-  const highScoreRef = useRef(0)
+  const [highScore, setHighScore] = useState(() => readStorageNumber(HIGH_SCORE_KEY))
+  const highScoreRef = useRef(readStorageNumber(HIGH_SCORE_KEY))
+  const [unlockedLevel, setUnlockedLevel] = useState(() => readStorageNumber(UNLOCKED_LEVEL_KEY))
+  const unlockedLevelRef = useRef(readStorageNumber(UNLOCKED_LEVEL_KEY))
+  const [galleryOpen, setGalleryOpen] = useState(false)
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(createGame()))
   const gameRef = useRef<GameModel>(createGame())
   const lastFrameRef = useRef(0)
@@ -47,6 +61,12 @@ export default function IndexPage() {
     if (game.score > highScoreRef.current) {
       highScoreRef.current = game.score
       setHighScore(game.score)
+      try { (Taro as any).setStorageSync(HIGH_SCORE_KEY, game.score) } catch { /* keep the current run playable */ }
+    }
+    if (game.maxLevel > unlockedLevelRef.current) {
+      unlockedLevelRef.current = game.maxLevel
+      setUnlockedLevel(game.maxLevel)
+      try { (Taro as any).setStorageSync(UNLOCKED_LEVEL_KEY, game.maxLevel) } catch { /* keep the current run playable */ }
     }
   }, [])
 
@@ -134,6 +154,7 @@ export default function IndexPage() {
         </View>
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
+          {ui.effectText ? <View className="card-game-effect"><Text>{ui.effectText}</Text></View> : null}
           {canvasInitFailed ? <View className="card-game-error"><Text>成长场加载失败，请重进卡片</Text></View> : null}
           {ui.status === 'gameover' ? (
             <View className="card-game-result">
@@ -156,8 +177,16 @@ export default function IndexPage() {
           <View className="card-game-status">
             <View className="card-game-status-title"><View className="card-game-status-dot" /><Text>当前 · {fishName(ui.currentLevel)}</Text></View>
           </View>
-          <View className="card-game-gallery"><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
+          <View className="card-game-gallery" onClick={() => setGalleryOpen(true)}><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
         </View>
+        {galleryOpen ? (
+          <View className="card-gallery-overlay">
+            <View className="card-gallery-sheet">
+              <View className="card-gallery-close" onClick={() => setGalleryOpen(false)}><Text>关闭</Text></View>
+              <FatFishGallery maxLevel={unlockedLevel} />
+            </View>
+          </View>
+        ) : null}
       </View>
     </View>
   )
