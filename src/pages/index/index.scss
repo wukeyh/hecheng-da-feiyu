@@ -229,3 +229,79 @@ page {
   .fish-control-row { gap: 8px; }
   .fish-action-hint { font-size: 11px; }
 }
+
+.fat-fish-gallery {
+  width: min(100%, 520px);
+  margin: 16px auto 0;
+  padding: 12px 12px 10px;
+  border: 1px solid rgba(184, 243, 228, 0.16);
+  border-radius: 18px;
+  background: rgba(8, 54, 72, 0.6);
+}
+
+.fat-fish-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fat-fish-gallery-title {
+  color: #e9fff8;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fat-fish-gallery-progress {
+  color: rgba(233, 255, 248, 0.55);
+  font-size: 10px;
+}
+
+.fat-fish-gallery-list {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.fat-fish-gallery-item {
+  flex: 0 0 58px;
+  min-width: 58px;
+  text-align: center;
+}
+
+.fat-fish-gallery-sprite {
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(184, 243, 228, 0.24);
+  border-radius: 14px;
+  background-repeat: no-repeat;
+  background-color: rgba(4, 35, 51, 0.66);
+}
+
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-sprite {
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+
+.fat-fish-gallery-level,
+.fat-fish-gallery-name {
+  display: block;
+}
+
+.fat-fish-gallery-level {
+  margin-top: 4px;
+  color: #ffd166;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.fat-fish-gallery-name {
+  margin-top: 2px;
+  overflow: hidden;
+  color: rgba(233, 255, 248, 0.68);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -30,6 +30,10 @@ export type GameModel = {
   status: GameStatus
   effectText: string
   effectUntil: number
+  mergeFlashMs: number
+  mergeLevel: number
+  mergeX: number
+  mergeY: number
 }
 
 export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
@@ -66,6 +70,7 @@ export const createGame = (highScore = 0): GameModel => ({
   fish: [], currentLevel: 0, nextLevel: randomNextLevel(0), score: 0, maxLevel: 0, combo: 0,
   dangerMs: 0, settlingMs: 0, lastMergeAt: -99999, timeMs: 0, totalDrops: 0, merges: 0,
   aimX: (TANK.left + TANK.right) / 2, status: 'ready', effectText: '拖动瞄准，松手投放', effectUntil: 0,
+  mergeFlashMs: 0, mergeLevel: 0, mergeX: LOGICAL_WIDTH / 2, mergeY: LOGICAL_HEIGHT / 2,
 })
 
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
@@ -142,6 +147,10 @@ const mergePair = (game: GameModel, a: Fish, b: Fish) => {
   game.score += fishScore(level) * game.combo
   game.effectText = level === MAX_LEVEL ? '大肥鱼诞生！' : game.combo > 1 ? '连锁 ×' + game.combo : fishName(level) + ' 合成成功'
   game.effectUntil = game.timeMs + 950
+  game.mergeFlashMs = level === MAX_LEVEL ? 1150 : 620
+  game.mergeLevel = level
+  game.mergeX = merged.x
+  game.mergeY = merged.y
 }
 
 const resolveCollisions = (game: GameModel) => {
@@ -177,6 +186,7 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
   const dt = dtMs / 1000
   game.timeMs += dtMs
   if (game.combo > 0 && game.timeMs - game.lastMergeAt >= COMBO_WINDOW_MS) game.combo = 0
+  game.mergeFlashMs = Math.max(0, game.mergeFlashMs - dtMs)
   game.settlingMs = Math.max(0, game.settlingMs - dtMs)
   game.fish.forEach((fish) => {
     fish.vy += 760 * dt
@@ -298,6 +308,46 @@ const drawFish = (ctx: CanvasRenderingContext2D, fish: Fish, alpha = 1, sprite: 
   ctx.restore()
 }
 
+const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
+  if (game.mergeFlashMs <= 0) return
+  const duration = game.mergeLevel === MAX_LEVEL ? 1150 : 620
+  const progress = Math.min(1, 1 - game.mergeFlashMs / duration)
+  const pulse = Math.sin(progress * Math.PI)
+  const radius = fishRadius(game.mergeLevel)
+  const effectRadius = radius * (1 + progress * 1.8)
+  ctx.save()
+  ctx.globalAlpha = Math.max(0, 1 - progress) * 0.9
+  ctx.strokeStyle = game.mergeLevel === MAX_LEVEL ? '#FFD166' : '#B8F3E4'
+  ctx.lineWidth = 2 + pulse * 3
+  ctx.beginPath()
+  ctx.arc(game.mergeX, game.mergeY, effectRadius, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.fillStyle = game.mergeLevel === MAX_LEVEL ? '#FFD166' : '#B8F3E4'
+  for (let index = 0; index < 6; index += 1) {
+    const angle = index * Math.PI / 3 + game.timeMs * 0.002
+    const distance = radius * (1.1 + progress * 1.8)
+    ctx.beginPath()
+    ctx.arc(game.mergeX + Math.cos(angle) * distance, game.mergeY + Math.sin(angle) * distance, 2 + pulse * 2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  if (game.mergeLevel >= MAX_LEVEL - 1) {
+    ctx.strokeStyle = '#FFF3B0'
+    ctx.lineWidth = 2
+    for (let index = 0; index < 4; index += 1) {
+      const angle = index * Math.PI / 2 + Math.PI / 4
+      const distance = radius * (1.2 + progress * 1.4)
+      const x = game.mergeX + Math.cos(angle) * distance
+      const y = game.mergeY + Math.sin(angle) * distance
+      ctx.beginPath()
+      ctx.moveTo(x - 5, y)
+      ctx.lineTo(x + 5, y)
+      ctx.moveTo(x, y - 5)
+      ctx.lineTo(x, y + 5)
+      ctx.stroke()
+    }
+  }
+  ctx.restore()
+}
 const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_HEIGHT)
   bg.addColorStop(0, '#062E43')
@@ -376,6 +426,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.lineTo(TANK.left, TANK.bottom)
   ctx.closePath()
   ctx.fill()
+  drawMergeEffect(ctx, game)
   ctx.restore()
 
   if (game.effectUntil > game.timeMs && game.effectText) {
@@ -395,6 +446,8 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
   ctx.textAlign = 'left'
 }
+
+
 
 
 

@@ -3,6 +3,7 @@ import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
+import { FatFishGallery } from '@/components/fat-fish-gallery'
 import whaleGirlSpriteUrl from '@/assets/fat-fish/whale-girl-levels.png'
 
 import { getPointerPoint } from '@/lib/pointer'
@@ -215,6 +216,7 @@ export default function Index() {
         )}
       </View>
 
+      <FatFishGallery maxLevel={ui.maxLevel} />
       <View className="fish-footer-note">
         <Text>同级鱼相撞会升级</Text>
         <Text>危险线停留超过 1.5 秒会结束</Text>
