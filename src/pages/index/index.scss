@@ -421,3 +421,176 @@ page {
   color: rgba(32, 57, 103, 0.7);
   font-size: 11px;
 }
+
+/* Keep the landing page readable in the first mobile viewport. */
+.fish-page {
+  padding-top: 10px;
+  padding-bottom: 18px;
+}
+
+.fish-header {
+  margin-bottom: 8px;
+  padding: 8px 10px 9px;
+  border-radius: 14px 14px 8px 8px;
+}
+
+.fish-title {
+  font-size: 22px;
+}
+
+.fish-subtitle {
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+.fish-score-block {
+  min-width: 68px;
+  padding: 6px 8px 5px;
+}
+
+.fish-score-value {
+  font-size: 22px;
+}
+
+.fish-best-value {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.fat-fish-hero {
+  min-height: 92px;
+  height: 92px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+}
+
+.fat-fish-hero-image {
+  right: -2px;
+  bottom: -10px;
+  width: 112px;
+  height: 112px;
+  border-radius: 14px;
+}
+
+.fat-fish-hero-copy {
+  top: 14px;
+  left: 12px;
+  width: 59%;
+}
+
+.fat-fish-hero-title {
+  margin-top: 3px;
+  font-size: 18px;
+}
+
+.fat-fish-hero-subtitle {
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+.fish-canvas {
+  height: min(110vw, 440px);
+  min-height: 360px;
+  max-height: 440px;
+}
+
+.fish-control-row {
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 6px 0;
+  gap: 8px;
+}
+
+.fish-next-box {
+  min-width: 68px;
+  padding: 6px 8px;
+}
+
+.fish-next-name {
+  font-size: 13px;
+}
+
+.fish-action-hint {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.fat-fish-gallery {
+  margin-top: 12px;
+  padding: 10px 10px 8px;
+  border-radius: 17px;
+}
+
+.fat-fish-gallery-list {
+  gap: 8px;
+  margin-top: 8px;
+  padding: 2px 2px 4px;
+}
+
+.fat-fish-gallery-item {
+  flex-basis: 54px;
+}
+
+.fat-fish-gallery-item:not(:last-child)::after {
+  top: 26px;
+  right: -7px;
+  width: 7px;
+}
+
+.fat-fish-gallery-sprite {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+}
+
+.fat-fish-gallery-level {
+  margin-top: 3px;
+  font-size: 9px;
+}
+
+.fat-fish-gallery-name {
+  margin-top: 1px;
+  font-size: 8px;
+}
+
+.fish-footer-note {
+  margin-top: 8px;
+  font-size: 9px;
+}
+
+@media (max-height: 760px) {
+  .fish-page {
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  .fat-fish-hero {
+    min-height: 82px;
+    height: 82px;
+    margin-bottom: 8px;
+  }
+
+  .fat-fish-hero-image {
+    width: 98px;
+    height: 98px;
+  }
+
+  .fat-fish-hero-copy {
+    top: 11px;
+  }
+
+  .fat-fish-hero-title {
+    font-size: 17px;
+  }
+
+  .fish-canvas {
+    height: min(106vw, 390px);
+    min-height: 320px;
+    max-height: 390px;
+  }
+
+  .fat-fish-gallery {
+    margin-top: 9px;
+  }
+}
