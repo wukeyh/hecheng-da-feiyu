@@ -11,7 +11,6 @@ import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '@/lib/canvas-game
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
-  canDrop,
   createGame,
   drawGame,
   dropCurrentFish,
@@ -19,6 +18,7 @@ import {
   fishRadius,
   setAim,
   snapshotGame,
+  togglePause,
   updateGame,
   type GameModel,
   type GameSnapshot,
@@ -28,6 +28,7 @@ import './index.scss'
 const CANVAS_ID = 'fat-fish-canvas'
 const HIGH_SCORE_KEY = 'fat-fish-high-score'
 const UNLOCKED_LEVEL_KEY = 'fat-fish-unlocked-level'
+const InteractiveCanvas: any = Canvas
 
 const readHighScore = () => {
   try {
@@ -49,10 +50,11 @@ export default function Index() {
   const [highScore, setHighScore] = useState(readHighScore)
   const [unlockedLevel, setUnlockedLevel] = useState(readUnlockedLevel)
   const [galleryOpen, setGalleryOpen] = useState(false)
-  const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(createGame(readHighScore())))
   const gameRef = useRef<GameModel>(createGame(readHighScore()))
+  const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(gameRef.current))
   const lastFrameRef = useRef(0)
   const lastUiRef = useRef(0)
+  const lastTouchDropRef = useRef(0)
   const hiddenRef = useRef(false)
   const loopRef = useRef<(() => void) | null>(null)
   const spriteRef = useRef<any>(null)
@@ -97,27 +99,62 @@ export default function Index() {
   }, [canvasRectRef, ctxRef])
 
   const handleTouchStart = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover') return
+    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
     updateAimFromEvent(event)
   }, [updateAimFromEvent])
 
   const handleTouchMove = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover') return
+    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
     updateAimFromEvent(event)
   }, [updateAimFromEvent])
 
   const handleTouchEnd = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover') return
+    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+    updateAimFromEvent(event)
+    if (dropCurrentFish(gameRef.current)) {
+      lastTouchDropRef.current = Date.now()
+      refreshUi()
+    }
+  }, [refreshUi, updateAimFromEvent])
+
+  const handleMouseClick = useCallback((event: any) => {
+    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+    if (Date.now() - lastTouchDropRef.current < 350) return
     updateAimFromEvent(event)
     if (dropCurrentFish(gameRef.current)) refreshUi()
   }, [refreshUi, updateAimFromEvent])
 
+  const handlePauseToggle = useCallback(() => {
+    if (togglePause(gameRef.current)) refreshUi()
+  }, [refreshUi])
+
   const restart = useCallback(() => {
     gameRef.current = createGame(highScore)
     lastFrameRef.current = 0
+    lastUiRef.current = 0
     refreshUi()
     if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
   }, [ctxRef, highScore, refreshUi])
+
+  useEffect(() => {
+    const runtimeWindow = (globalThis as any).window
+    if (!runtimeWindow?.addEventListener) return undefined
+    const handleKeyDown = (event: any) => {
+      if (event?.key === ' ' || event?.key === 'Enter') {
+        event.preventDefault?.()
+        handleMouseClick(event)
+      } else if (event?.key === 'p' || event?.key === 'P') {
+        event.preventDefault?.()
+        handlePauseToggle()
+      } else if (event?.key === 'ArrowLeft' || event?.key === 'ArrowRight') {
+        if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+        const direction = event.key === 'ArrowLeft' ? -1 : 1
+        setAim(gameRef.current, gameRef.current.aimX + direction * 22)
+      }
+    }
+    runtimeWindow.addEventListener('keydown', handleKeyDown)
+    return () => runtimeWindow.removeEventListener('keydown', handleKeyDown)
+  }, [handleMouseClick, handlePauseToggle])
 
   useDidHide(() => {
     hiddenRef.current = true
@@ -206,15 +243,29 @@ export default function Index() {
       </View>
 
       <View className="fish-stage">
-        <Canvas
+        <InteractiveCanvas
           id={CANVAS_ID}
           type="2d"
           className="fish-canvas"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onMouseMove={handleTouchMove}
+          onClick={handleMouseClick}
         />
         {ui.effectText ? <View className="fish-effect"><Text>{ui.effectText}</Text></View> : null}
+        {ui.status !== 'gameover' ? (
+          <View className="fish-pause-button" onClick={handlePauseToggle}>
+            <Text>{ui.status === 'paused' ? '继续' : '暂停'}</Text>
+          </View>
+        ) : null}
+        {ui.status === 'paused' ? (
+          <View className="fish-pause-panel">
+            <Text className="fish-pause-title">游戏已暂停</Text>
+            <Text className="fish-pause-detail">当前进度已保留，继续后可以接着投放</Text>
+            <View className="fish-pause-resume" onClick={handlePauseToggle}><Text>继续游戏</Text></View>
+          </View>
+        ) : null}
         {canvasInitFailed ? (
           <View className="fish-canvas-error">
             <Text>成长场暂时没有准备好</Text>
@@ -226,7 +277,8 @@ export default function Index() {
             <Text className="fish-result-overline">本局结束</Text>
             <Text className="fish-result-title">成长场满了</Text>
             <Text className="fish-result-score">{ui.score}</Text>
-            <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} 连击 · {ui.combo || 0}</Text>
+            <Text className="fish-result-detail">最高等级 · {fishName(ui.maxLevel)} · 合成 {ui.merges} 次</Text>
+            <Text className="fish-result-detail">最高 Combo · {ui.maxCombo} · 投放 {ui.totalDrops} 次</Text>
           </View>
         ) : null}
       </View>

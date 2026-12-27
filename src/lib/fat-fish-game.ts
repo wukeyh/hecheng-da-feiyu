@@ -1,7 +1,8 @@
 import { COMBO_WINDOW_MS, DANGER_GRACE_MS, DROP_WEIGHT_PHASES, FISH_LEVELS, MAX_LEVEL, SETTLING_WINDOW_MS, clampFishLevel } from './fat-fish-config'
 
 export { MAX_LEVEL } from './fat-fish-config'
-export type GameStatus = 'ready' | 'playing' | 'gameover'
+export type GameStatus = 'ready' | 'playing' | 'paused' | 'gameover'
+export type GameOverReason = 'danger-line' | 'manual' | null
 
 export type Fish = {
   id: number
@@ -26,6 +27,8 @@ export type GameModel = {
   timeMs: number
   totalDrops: number
   merges: number
+  maxCombo: number
+  gameOverReason: GameOverReason
   aimX: number
   status: GameStatus
   effectText: string
@@ -37,7 +40,7 @@ export type GameModel = {
   viewportHeight: number
 }
 
-export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
+export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'maxCombo' | 'totalDrops' | 'merges' | 'gameOverReason' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
 export const LOGICAL_HEIGHT = 620
@@ -78,18 +81,38 @@ const randomNextLevel = (elapsedMs: number) => {
 export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): GameModel => ({
   fish: [], currentLevel: 0, nextLevel: randomNextLevel(0), score: 0, maxLevel: 0, combo: 0,
   dangerMs: 0, settlingMs: 0, lastMergeAt: -99999, timeMs: 0, totalDrops: 0, merges: 0,
+  maxCombo: 0, gameOverReason: null,
   aimX: (TANK.left + TANK.right) / 2, status: 'ready', effectText: '拖动瞄准，松手投放', effectUntil: 0,
   mergeFlashMs: 0, mergeLevel: 0, mergeX: LOGICAL_WIDTH / 2, mergeY: viewportHeight / 2,
   viewportHeight,
 })
 
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
-  score: game.score, maxLevel: game.maxLevel, combo: game.combo, status: game.status,
+  score: game.score, maxLevel: game.maxLevel, combo: game.combo, maxCombo: game.maxCombo,
+  totalDrops: game.totalDrops, merges: game.merges, gameOverReason: game.gameOverReason, status: game.status,
   currentLevel: game.currentLevel, nextLevel: game.nextLevel, dangerMs: game.dangerMs,
   settlingMs: game.settlingMs, effectText: game.timeMs < game.effectUntil ? game.effectText : '',
 })
 
-export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.settlingMs <= 0
+export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.status !== 'paused' && game.settlingMs <= 0
+
+export const pauseGame = (game: GameModel) => {
+  if (game.status === 'playing' || game.status === 'ready') {
+    game.status = 'paused'
+    return true
+  }
+  return false
+}
+
+export const resumeGame = (game: GameModel) => {
+  if (game.status === 'paused') {
+    game.status = game.totalDrops > 0 ? 'playing' : 'ready'
+    return true
+  }
+  return false
+}
+
+export const togglePause = (game: GameModel) => game.status === 'paused' ? resumeGame(game) : pauseGame(game)
 
 export const setAim = (game: GameModel, x: number) => {
   const radius = fishRadius(game.currentLevel)
@@ -157,6 +180,7 @@ const mergePair = (game: GameModel, a: Fish, b: Fish) => {
   game.merges += 1
   game.maxLevel = Math.max(game.maxLevel, level)
   game.combo = game.timeMs - game.lastMergeAt < COMBO_WINDOW_MS ? game.combo + 1 : 1
+  game.maxCombo = Math.max(game.maxCombo, game.combo)
   game.lastMergeAt = game.timeMs
   game.score += fishScore(level) * game.combo
   game.effectText = level === MAX_LEVEL ? '大肥鱼诞生！' : game.combo > 1 ? '连锁 ×' + game.combo : fishName(level) + ' 合成成功'
@@ -195,7 +219,7 @@ const resolveCollisions = (game: GameModel) => {
 }
 
 export const updateGame = (game: GameModel, deltaMs: number) => {
-  if (game.status === 'gameover') return
+  if (game.status === 'gameover' || game.status === 'paused') return
   const dtMs = Math.min(32, Math.max(0, deltaMs))
   const dt = dtMs / 1000
   const dangerLine = dangerLineForHeight(game.viewportHeight)
@@ -219,8 +243,9 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
   })
   game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
   if (inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
+    game.gameOverReason = 'danger-line'
     game.status = 'gameover'
-    game.effectText = '成长场满了'
+    game.effectText = '水箱满了'
     game.effectUntil = game.timeMs + 1800
   }
 }

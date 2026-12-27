@@ -396,6 +396,63 @@ page {
   font-size: 12px;
 }
 
+.fish-pause-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  min-width: 54px;
+  padding: 8px 12px;
+  border: 1px solid rgba(44, 84, 143, 0.22);
+  border-radius: 999px;
+  color: #2f5592;
+  background: rgba(255, 247, 234, 0.92);
+  box-shadow: 0 4px 10px rgba(41, 82, 132, 0.12);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.fish-pause-panel {
+  position: absolute;
+  inset: 50% 22px auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 22px 18px 18px;
+  transform: translateY(-50%);
+  border: 2px solid #2f5592;
+  border-radius: 20px;
+  color: #173b67;
+  background: rgba(255, 247, 234, 0.97);
+  box-shadow: 0 12px 28px rgba(41, 82, 132, 0.24);
+  text-align: center;
+}
+
+.fish-pause-title {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.fish-pause-detail {
+  color: rgba(23, 59, 103, 0.66);
+  font-size: 12px;
+}
+
+.fish-pause-resume {
+  min-width: 116px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: #fff7ea;
+  background: #ff9b8e;
+  box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22);
+  font-size: 13px;
+  font-weight: 800;
+}
+
 .fish-control-row {
   display: flex;
   align-items: center;
