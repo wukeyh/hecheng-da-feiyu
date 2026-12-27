@@ -34,14 +34,23 @@ export type GameModel = {
   mergeLevel: number
   mergeX: number
   mergeY: number
+  viewportHeight: number
 }
 
 export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
 export const LOGICAL_HEIGHT = 500
-export const TANK = { left: 16, top: 18, right: 344, bottom: 470 }
-export const DANGER_LINE = 88
+export const CARD_LOGICAL_HEIGHT = 340
+export const tankForHeight = (height: number) => ({
+  left: 16,
+  top: 18,
+  right: 344,
+  bottom: Math.max(220, height - 18),
+})
+export const dangerLineForHeight = (height: number) => Math.round(height * 0.176)
+export const TANK = tankForHeight(LOGICAL_HEIGHT)
+export const DANGER_LINE = dangerLineForHeight(LOGICAL_HEIGHT)
 const FISH_RADIUS = FISH_LEVELS.map((level) => level.radius)
 let nextFishId = 1
 
@@ -66,11 +75,12 @@ const randomNextLevel = (elapsedMs: number) => {
   return 0
 }
 
-export const createGame = (highScore = 0): GameModel => ({
+export const createGame = (highScore = 0, viewportHeight = LOGICAL_HEIGHT): GameModel => ({
   fish: [], currentLevel: 0, nextLevel: randomNextLevel(0), score: 0, maxLevel: 0, combo: 0,
   dangerMs: 0, settlingMs: 0, lastMergeAt: -99999, timeMs: 0, totalDrops: 0, merges: 0,
   aimX: (TANK.left + TANK.right) / 2, status: 'ready', effectText: '拖动瞄准，松手投放', effectUntil: 0,
-  mergeFlashMs: 0, mergeLevel: 0, mergeX: LOGICAL_WIDTH / 2, mergeY: LOGICAL_HEIGHT / 2,
+  mergeFlashMs: 0, mergeLevel: 0, mergeX: LOGICAL_WIDTH / 2, mergeY: viewportHeight / 2,
+  viewportHeight,
 })
 
 export const snapshotGame = (game: GameModel): GameSnapshot => ({
@@ -83,13 +93,15 @@ export const canDrop = (game: GameModel) => game.status !== 'gameover' && game.s
 
 export const setAim = (game: GameModel, x: number) => {
   const radius = fishRadius(game.currentLevel)
-  game.aimX = clamp(x, TANK.left + radius, TANK.right - radius)
+  const tank = tankForHeight(game.viewportHeight)
+  game.aimX = clamp(x, tank.left + radius, tank.right - radius)
 }
 
 export const dropCurrentFish = (game: GameModel) => {
   if (!canDrop(game)) return false
   const radius = fishRadius(game.currentLevel)
-  game.fish.push({ id: nextFishId++, level: game.currentLevel, x: clamp(game.aimX, TANK.left + radius, TANK.right - radius), y: TANK.top + radius + 5, vx: 0, vy: 20, rotation: 0 })
+  const tank = tankForHeight(game.viewportHeight)
+  game.fish.push({ id: nextFishId++, level: game.currentLevel, x: clamp(game.aimX, tank.left + radius, tank.right - radius), y: tank.top + radius + 5, vx: 0, vy: 20, rotation: 0 })
   game.status = 'playing'
   game.settlingMs = SETTLING_WINDOW_MS
   game.totalDrops += 1
@@ -117,12 +129,13 @@ const separateFish = (a: Fish, b: Fish, overlap: number, nx: number, ny: number)
   b.vy += impulse * ny
 }
 
-const resolveBoundary = (fish: Fish) => {
+const resolveBoundary = (fish: Fish, game: GameModel) => {
+  const tank = tankForHeight(game.viewportHeight)
   const radius = fishRadius(fish.level)
-  if (fish.x - radius < TANK.left) { fish.x = TANK.left + radius; fish.vx = Math.abs(fish.vx) * 0.48 }
-  if (fish.x + radius > TANK.right) { fish.x = TANK.right - radius; fish.vx = -Math.abs(fish.vx) * 0.48 }
-  if (fish.y + radius > TANK.bottom) {
-    fish.y = TANK.bottom - radius
+  if (fish.x - radius < tank.left) { fish.x = tank.left + radius; fish.vx = Math.abs(fish.vx) * 0.48 }
+  if (fish.x + radius > tank.right) { fish.x = tank.right - radius; fish.vx = -Math.abs(fish.vx) * 0.48 }
+  if (fish.y + radius > tank.bottom) {
+    fish.y = tank.bottom - radius
     fish.vy = -Math.abs(fish.vy) * 0.25
     fish.vx *= 0.88
     if (Math.abs(fish.vy) < 15) fish.vy = 0
@@ -132,10 +145,11 @@ const resolveBoundary = (fish: Fish) => {
 const mergePair = (game: GameModel, a: Fish, b: Fish) => {
   const level = Math.min(MAX_LEVEL, a.level + 1)
   const radius = fishRadius(level)
+  const tank = tankForHeight(game.viewportHeight)
   const merged: Fish = {
     id: nextFishId++, level,
-    x: clamp((a.x + b.x) / 2, TANK.left + radius, TANK.right - radius),
-    y: Math.max(TANK.top + radius, (a.y + b.y) / 2),
+    x: clamp((a.x + b.x) / 2, tank.left + radius, tank.right - radius),
+    y: Math.max(tank.top + radius, (a.y + b.y) / 2),
     vx: (a.vx + b.vx) * 0.35, vy: -150, rotation: (a.rotation + b.rotation) / 2,
   }
   game.fish = game.fish.filter((fish) => fish.id !== a.id && fish.id !== b.id)
@@ -184,6 +198,7 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
   if (game.status === 'gameover') return
   const dtMs = Math.min(32, Math.max(0, deltaMs))
   const dt = dtMs / 1000
+  const dangerLine = dangerLineForHeight(game.viewportHeight)
   game.timeMs += dtMs
   if (game.combo > 0 && game.timeMs - game.lastMergeAt >= COMBO_WINDOW_MS) game.combo = 0
   game.mergeFlashMs = Math.max(0, game.mergeFlashMs - dtMs)
@@ -195,12 +210,12 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
     fish.x += fish.vx * dt
     fish.y += fish.vy * dt
     fish.rotation += fish.vx * dt * 0.008
-    resolveBoundary(fish)
+    resolveBoundary(fish, game)
   })
   resolveCollisions(game)
   const inDanger = game.settlingMs <= 0 && game.fish.some((fish) => {
     const settled = fish.vy > -40 && Math.abs(fish.vy) < 42
-    return settled && fish.y - fishRadius(fish.level) <= DANGER_LINE
+    return settled && fish.y - fishRadius(fish.level) <= dangerLine
   })
   game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
   if (inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
@@ -352,8 +367,9 @@ const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   ctx.restore()
 }
 const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
+  const height = game.viewportHeight
   ctx.fillStyle = '#DDF6FF'
-  ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+  ctx.fillRect(0, 0, LOGICAL_WIDTH, height)
   ctx.fillStyle = 'rgba(255,247,234,0.74)'
   ctx.beginPath()
   ctx.moveTo(0, 0)
@@ -365,7 +381,7 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   ctx.fill()
   for (let i = 0; i < 11; i += 1) {
     const x = 18 + ((i * 67) % 324)
-    const y = 30 + ((i * 83 + game.timeMs * (0.004 + (i % 3) * 0.002)) % 398)
+    const y = 30 + ((i * 83 + game.timeMs * (0.004 + (i % 3) * 0.002)) % Math.max(120, height - 72))
     const r = 2 + (i % 3)
     ctx.strokeStyle = 'rgba(47,79,145,0.26)'
     ctx.lineWidth = 1.25
@@ -381,21 +397,26 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   }
 }
 
-const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
+const drawShowcaseFish = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any) => {
+  const tank = tankForHeight(game.viewportHeight)
+  const baseY = tank.bottom - 32
+  const centerY = tank.bottom - 48
   const showcaseFish: Fish[] = [
-    { id: -101, level: 0, x: 48, y: 430, vx: 0, vy: 0, rotation: -0.08 },
-    { id: -102, level: 1, x: 98, y: 423, vx: 0, vy: 0, rotation: 0.04 },
-    { id: -103, level: 7, x: 180, y: 408, vx: 0, vy: 0, rotation: 0 },
-    { id: -104, level: 1, x: 262, y: 423, vx: 0, vy: 0, rotation: -0.04 },
-    { id: -105, level: 0, x: 313, y: 430, vx: 0, vy: 0, rotation: 0.08 },
+    { id: -101, level: 0, x: 48, y: baseY, vx: 0, vy: 0, rotation: -0.08 },
+    { id: -102, level: 1, x: 98, y: baseY - 7, vx: 0, vy: 0, rotation: 0.04 },
+    { id: -103, level: 7, x: 180, y: centerY, vx: 0, vy: 0, rotation: 0 },
+    { id: -104, level: 1, x: 262, y: baseY - 7, vx: 0, vy: 0, rotation: -0.04 },
+    { id: -105, level: 0, x: 313, y: baseY, vx: 0, vy: 0, rotation: 0.08 },
   ]
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
 
 export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null) => {
-  ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+  const tank = tankForHeight(game.viewportHeight)
+  const dangerLine = dangerLineForHeight(game.viewportHeight)
+  ctx.clearRect(0, 0, LOGICAL_WIDTH, game.viewportHeight)
   drawBackground(ctx, game)
-  roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
+  roundRect(ctx, tank.left, tank.top, tank.right - tank.left, tank.bottom - tank.top, 26)
   ctx.fillStyle = '#FFF7EA'
   ctx.fill()
   ctx.strokeStyle = '#2F4F91'
@@ -403,66 +424,66 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.stroke()
 
   ctx.save()
-  roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
+  roundRect(ctx, tank.left, tank.top, tank.right - tank.left, tank.bottom - tank.top, 26)
   ctx.clip()
   ctx.fillStyle = 'rgba(189,238,255,0.72)'
-  ctx.fillRect(TANK.left, TANK.top, TANK.right - TANK.left, 56)
+  ctx.fillRect(tank.left, tank.top, tank.right - tank.left, Math.min(56, tank.bottom - tank.top))
   ctx.fillStyle = 'rgba(141,230,240,0.28)'
   ctx.beginPath()
-  ctx.moveTo(TANK.left, TANK.top + 56)
-  ctx.bezierCurveTo(TANK.left + 72, TANK.top + 46, TANK.left + 128, TANK.top + 68, TANK.left + 190, TANK.top + 54)
-  ctx.bezierCurveTo(TANK.left + 244, TANK.top + 42, TANK.right - 42, TANK.top + 65, TANK.right, TANK.top + 52)
-  ctx.lineTo(TANK.right, TANK.top)
-  ctx.lineTo(TANK.left, TANK.top)
+  ctx.moveTo(tank.left, tank.top + 56)
+  ctx.bezierCurveTo(tank.left + 72, tank.top + 46, tank.left + 128, tank.top + 68, tank.left + 190, tank.top + 54)
+  ctx.bezierCurveTo(tank.left + 244, tank.top + 42, tank.right - 42, tank.top + 65, tank.right, tank.top + 52)
+  ctx.lineTo(tank.right, tank.top)
+  ctx.lineTo(tank.left, tank.top)
   ctx.closePath()
   ctx.fill()
   ctx.setLineDash([6, 6])
   ctx.strokeStyle = game.dangerMs > 0 ? '#FF5A5F' : '#FF9D91'
   ctx.lineWidth = 2
   ctx.beginPath()
-  ctx.moveTo(TANK.left, DANGER_LINE)
-  ctx.lineTo(TANK.right, DANGER_LINE)
+  ctx.moveTo(tank.left, dangerLine)
+  ctx.lineTo(tank.right, dangerLine)
   ctx.stroke()
   ctx.setLineDash([])
   ctx.fillStyle = '#2F4F91'
   ctx.font = '700 10px sans-serif'
-  ctx.fillText('危险线', TANK.left + 10, DANGER_LINE - 7)
+  ctx.fillText('危险线', tank.left + 10, dangerLine - 7)
 
   const sortedFish = [...game.fish].sort((a, b) => a.y - b.y)
   sortedFish.forEach((fish) => drawFish(ctx, fish, 1, sprite))
-  if (game.fish.length === 0 && game.totalDrops === 0) drawShowcaseFish(ctx, sprite)
+  if (game.fish.length === 0 && game.totalDrops === 0) drawShowcaseFish(ctx, game, sprite)
   if (game.status !== 'gameover') {
-    const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: TANK.top + fishRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
+    const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: tank.top + fishRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
     drawFish(ctx, preview, game.settlingMs > 0 ? 0.36 : 0.95, sprite)
     ctx.setLineDash([4, 7])
     ctx.strokeStyle = 'rgba(255,157,145,0.72)'
     ctx.lineWidth = 1.5
     ctx.beginPath()
-    ctx.moveTo(game.aimX, TANK.top + 8)
-    ctx.lineTo(game.aimX, TANK.bottom - 6)
+    ctx.moveTo(game.aimX, tank.top + 8)
+    ctx.lineTo(game.aimX, tank.bottom - 6)
     ctx.stroke()
     ctx.setLineDash([])
   }
   ctx.fillStyle = 'rgba(102,215,231,0.35)'
   ctx.beginPath()
-  ctx.moveTo(TANK.left, TANK.bottom - 24)
-  ctx.lineTo(TANK.left + 34, TANK.bottom - 45)
-  ctx.lineTo(TANK.left + 58, TANK.bottom - 21)
-  ctx.lineTo(TANK.left + 92, TANK.bottom - 50)
-  ctx.lineTo(TANK.left + 122, TANK.bottom - 20)
-  ctx.lineTo(TANK.left + 155, TANK.bottom - 39)
-  ctx.lineTo(TANK.left + 193, TANK.bottom - 18)
-  ctx.lineTo(TANK.left + 240, TANK.bottom - 47)
-  ctx.lineTo(TANK.right, TANK.bottom - 22)
-  ctx.lineTo(TANK.right, TANK.bottom)
-  ctx.lineTo(TANK.left, TANK.bottom)
+  ctx.moveTo(tank.left, tank.bottom - 24)
+  ctx.lineTo(tank.left + 34, tank.bottom - 45)
+  ctx.lineTo(tank.left + 58, tank.bottom - 21)
+  ctx.lineTo(tank.left + 92, tank.bottom - 50)
+  ctx.lineTo(tank.left + 122, tank.bottom - 20)
+  ctx.lineTo(tank.left + 155, tank.bottom - 39)
+  ctx.lineTo(tank.left + 193, tank.bottom - 18)
+  ctx.lineTo(tank.left + 240, tank.bottom - 47)
+  ctx.lineTo(tank.right, tank.bottom - 22)
+  ctx.lineTo(tank.right, tank.bottom)
+  ctx.lineTo(tank.left, tank.bottom)
   ctx.closePath()
   ctx.fill()
   ctx.fillStyle = 'rgba(47,79,145,0.28)'
   ctx.beginPath()
-  ctx.arc(TANK.left + 26, TANK.bottom - 22, 4, 0, Math.PI * 2)
-  ctx.arc(TANK.left + 42, TANK.bottom - 28, 2.5, 0, Math.PI * 2)
-  ctx.arc(TANK.right - 32, TANK.bottom - 20, 3.5, 0, Math.PI * 2)
+  ctx.arc(tank.left + 26, tank.bottom - 22, 4, 0, Math.PI * 2)
+  ctx.arc(tank.left + 42, tank.bottom - 28, 2.5, 0, Math.PI * 2)
+  ctx.arc(tank.right - 32, tank.bottom - 20, 3.5, 0, Math.PI * 2)
   ctx.fill()
   drawMergeEffect(ctx, game)
   ctx.restore()
@@ -481,7 +502,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.font = '500 11px sans-serif'
   ctx.textAlign = 'center'
   const hint = game.status === 'gameover' ? '成长场满了，点击下方重新开始' : game.settlingMs > 0 ? '鱼群正在稳定…' : '拖动瞄准，松手投放'
-  ctx.fillText(hint, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT - 10)
+  ctx.fillText(hint, LOGICAL_WIDTH / 2, game.viewportHeight - 10)
   ctx.textAlign = 'left'
 }
 

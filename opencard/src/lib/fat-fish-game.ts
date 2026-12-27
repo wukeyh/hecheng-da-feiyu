@@ -39,9 +39,13 @@ export type GameModel = {
 export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
-export const LOGICAL_HEIGHT = 500
-export const TANK = { left: 16, top: 18, right: 344, bottom: 470 }
-export const DANGER_LINE = 88
+// The interest-card face is a compact square-ish viewport. Keeping a dedicated
+// logical height prevents the 360x500 landing-page board from being vertically
+// squeezed by the card host.
+export const CARD_LOGICAL_HEIGHT = 360
+export const LOGICAL_HEIGHT = CARD_LOGICAL_HEIGHT
+export const TANK = { left: 16, top: 14, right: 344, bottom: 340 }
+export const DANGER_LINE = 70
 const FISH_RADIUS = FISH_LEVELS.map((level) => level.radius)
 let nextFishId = 1
 
@@ -365,7 +369,7 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   ctx.fill()
   for (let i = 0; i < 11; i += 1) {
     const x = 18 + ((i * 67) % 324)
-    const y = 30 + ((i * 83 + game.timeMs * (0.004 + (i % 3) * 0.002)) % 398)
+    const y = 24 + ((i * 61 + game.timeMs * (0.004 + (i % 3) * 0.002)) % (LOGICAL_HEIGHT - 42))
     const r = 2 + (i % 3)
     ctx.strokeStyle = 'rgba(47,79,145,0.26)'
     ctx.lineWidth = 1.25
@@ -383,11 +387,11 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
 
 const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
   const showcaseFish: Fish[] = [
-    { id: -101, level: 0, x: 48, y: 430, vx: 0, vy: 0, rotation: -0.08 },
-    { id: -102, level: 1, x: 98, y: 423, vx: 0, vy: 0, rotation: 0.04 },
-    { id: -103, level: 7, x: 180, y: 408, vx: 0, vy: 0, rotation: 0 },
-    { id: -104, level: 1, x: 262, y: 423, vx: 0, vy: 0, rotation: -0.04 },
-    { id: -105, level: 0, x: 313, y: 430, vx: 0, vy: 0, rotation: 0.08 },
+    { id: -101, level: 0, x: 48, y: 306, vx: 0, vy: 0, rotation: -0.08 },
+    { id: -102, level: 1, x: 98, y: 298, vx: 0, vy: 0, rotation: 0.04 },
+    { id: -103, level: 7, x: 180, y: 286, vx: 0, vy: 0, rotation: 0 },
+    { id: -104, level: 1, x: 262, y: 298, vx: 0, vy: 0, rotation: -0.04 },
+    { id: -105, level: 0, x: 313, y: 306, vx: 0, vy: 0, rotation: 0.08 },
   ]
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
