@@ -171,7 +171,7 @@ export default function Index() {
     <View className="fish-page">
       <CustomNavSpace />
       <View className="fish-header">
-        <View>
+        <View className="fish-header-copy">
           <Text className="fish-kicker">鲸鱼娘成长卡</Text>
           <Text className="fish-title">合成大肥鱼</Text>
           <Text className="fish-subtitle">把小鲸娘一路合成到大肥鱼</Text>
