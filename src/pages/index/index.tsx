@@ -176,7 +176,7 @@ export default function Index() {
         <View>
           <Text className="fish-kicker">鲸鱼娘成长卡</Text>
           <Text className="fish-title">合成大肥鱼</Text>
-          <Text className="fish-subtitle">把小鱼养成深海里的大肥鱼</Text>
+          <Text className="fish-subtitle">把小鲸娘一路合成到大肥鱼</Text>
         </View>
         <View className="fish-score-block">
           <Text className="fish-score-label">本局分数</Text>
