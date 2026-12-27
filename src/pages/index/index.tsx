@@ -3,8 +3,6 @@ import Taro, { useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
-import { FatFishGallery } from '@/components/fat-fish-gallery'
-import { FatFishHero } from '@/components/fat-fish-hero'
 import { FAT_FISH_LEVEL_URLS } from '@/lib/fat-fish-assets'
 
 import { getPointerPoint } from '@/lib/pointer'
@@ -185,8 +183,6 @@ export default function Index() {
         </View>
       </View>
 
-      <FatFishHero />
-
       <View className="fish-stage">
         <Canvas
           id={CANVAS_ID}
@@ -222,12 +218,12 @@ export default function Index() {
           <Text className="fish-current-name">当前 · {currentFishName}</Text>
           <Text className="fish-action-hint">{settling ? '鱼群正在稳定…' : ui.status === 'gameover' ? '再来一局，继续合成' : '拖动瞄准，松手投放'}</Text>
         </View>
+        <View className="fish-gallery-button"><Text>鲸鱼娘图鉴</Text></View>
         {ui.status === 'gameover' && (
           <View className="fish-restart-button" onClick={restart}><Text>再来一局</Text></View>
         )}
       </View>
 
-      <FatFishGallery maxLevel={ui.maxLevel} />
       <View className="fish-footer-note">
         <Text>同级鱼相撞会升级</Text>
         <Text>危险线停留超过 1.5 秒会结束</Text>

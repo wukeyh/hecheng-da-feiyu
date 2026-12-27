@@ -516,6 +516,20 @@ page {
   font-size: 11px;
 }
 
+.fish-gallery-button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 2px solid #2f4f91;
+  border-radius: 999px;
+  color: #2f4f91;
+  background: rgba(255, 247, 234, 0.86);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 34px;
+  box-shadow: 0 3px 0 rgba(47, 79, 145, 0.12);
+}
+
 .fat-fish-gallery {
   margin-top: 12px;
   padding: 10px 10px 8px;
@@ -592,5 +606,12 @@ page {
 
   .fat-fish-gallery {
     margin-top: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .fish-gallery-button {
+    padding: 0 8px;
+    font-size: 10px;
   }
 }
