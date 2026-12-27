@@ -20,7 +20,6 @@ import {
   fishRadius,
   setAim,
   snapshotGame,
-  togglePause,
   updateGame,
   type GameModel,
   type GameSnapshot,
@@ -148,10 +147,6 @@ export default function Index() {
     if (dropCurrentFish(gameRef.current)) refreshUi()
   }, [refreshUi, updateAimFromEvent])
 
-  const handlePauseToggle = useCallback(() => {
-    if (togglePause(gameRef.current)) refreshUi()
-  }, [refreshUi])
-
   const handleGoalContinue = useCallback(() => {
     if (continueAfterGoal(gameRef.current)) refreshUi()
   }, [refreshUi])
@@ -218,9 +213,6 @@ export default function Index() {
       if (event?.key === ' ' || event?.key === 'Enter') {
         event.preventDefault?.()
         handleMouseClick(event)
-      } else if (event?.key === 'p' || event?.key === 'P') {
-        event.preventDefault?.()
-        handlePauseToggle()
       } else if (event?.key === 'ArrowLeft' || event?.key === 'ArrowRight') {
         if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
         const direction = event.key === 'ArrowLeft' ? -1 : 1
@@ -229,7 +221,7 @@ export default function Index() {
     }
     runtimeWindow.addEventListener('keydown', handleKeyDown)
     return () => runtimeWindow.removeEventListener('keydown', handleKeyDown)
-  }, [handleMouseClick, handlePauseToggle])
+  }, [handleMouseClick])
 
   useDidHide(() => {
     hiddenRef.current = true
@@ -331,24 +323,9 @@ export default function Index() {
           onClick={handleMouseClick}
         />
         {ui.effectText ? <View className="fish-effect"><Text>{ui.effectText}</Text></View> : null}
-        {ui.status !== 'gameover' && !ui.goalPromptVisible ? (
-          <View className="fish-pause-button" onClick={handlePauseToggle}>
-            <Text>{ui.status === 'paused' ? '继续' : '暂停'}</Text>
-          </View>
-        ) : null}
-        {ui.status === 'paused' && !ui.goalPromptVisible ? (
-          <View className="fish-pause-panel">
-            <View className="fish-pause-card">
-              <View className="fish-pause-symbol"><Text>Ⅱ</Text></View>
-              <Text className="fish-pause-title">游戏已暂停</Text>
-              <Text className="fish-pause-detail">本局进度已保留</Text>
-              <Text className="fish-pause-score">当前分数 {ui.score}</Text>
-              <View className="fish-pause-resume" onClick={handlePauseToggle}><Text>继续游戏</Text></View>
-            </View>
-          </View>
-        ) : null}
         {ui.goalPromptVisible ? (
           <View className="fish-goal-panel">
+            <View className="fish-goal-badge"><Text>LV.10</Text></View>
             <Text className="fish-goal-overline">最高等级达成</Text>
             <Text className="fish-goal-title">海神大肥鱼诞生</Text>
             <Text className="fish-goal-detail">本局可以继续挑战更高分</Text>
@@ -367,6 +344,7 @@ export default function Index() {
         ) : null}
         {ui.status === 'gameover' ? (
           <View className="fish-result-panel">
+            <View className="fish-result-badge"><Text>本局结算</Text></View>
             <Text className="fish-result-overline">本局结束</Text>
             <Text className="fish-result-title">{resultReason}</Text>
             <Text className="fish-result-score">{ui.score}</Text>

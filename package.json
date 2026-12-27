@@ -23,6 +23,7 @@
     "dev": "bash scripts/dev_run.sh",
     "lint": "vibecoding lint --target taro",
     "test:fat-fish": "tsx scripts/fat-fish-game-smoke.ts",
+    "test:fat-fish-long-run": "tsx scripts/fat-fish-long-run-smoke.ts",
     "test:opencard": "tsx scripts/opencard-game-smoke.ts",
     "verify": "vibecoding verify --target taro --auto-start --full",
     "check-runtime-errors": "vibecoding verify --target taro --runtime-only",

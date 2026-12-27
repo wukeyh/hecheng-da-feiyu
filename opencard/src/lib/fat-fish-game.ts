@@ -61,6 +61,9 @@ export const fishRadius = (level: number) => FISH_LEVELS[clampFishLevel(level)].
 export const fishColor = (level: number) => FISH_LEVELS[clampFishLevel(level)].color
 export const fishAccent = (level: number) => FISH_LEVELS[clampFishLevel(level)].accent
 export const fishScore = (level: number) => FISH_LEVELS[clampFishLevel(level)].score
+// Sprite frames are drawn at 2.8 times the physics diameter.
+export const FISH_VISUAL_RADIUS_SCALE = 1.4
+export const fishVisualRadius = (level: number) => fishRadius(level) * FISH_VISUAL_RADIUS_SCALE
 
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
@@ -115,13 +118,13 @@ export const finishGame = (game: GameModel) => {
 }
 
 export const setAim = (game: GameModel, x: number) => {
-  const radius = fishRadius(game.currentLevel)
+  const radius = fishVisualRadius(game.currentLevel)
   game.aimX = clamp(x, TANK.left + radius, TANK.right - radius)
 }
 
 export const dropCurrentFish = (game: GameModel) => {
   if (!canDrop(game)) return false
-  const radius = fishRadius(game.currentLevel)
+  const radius = fishVisualRadius(game.currentLevel)
   game.fish.push({ id: nextFishId++, level: game.currentLevel, x: clamp(game.aimX, TANK.left + radius, TANK.right - radius), y: TANK.top + radius + 5, vx: 0, vy: 20, rotation: 0 })
   game.status = 'playing'
   game.settlingMs = SETTLING_WINDOW_MS
@@ -151,9 +154,13 @@ const separateFish = (a: Fish, b: Fish, overlap: number, nx: number, ny: number)
 }
 
 const resolveBoundary = (fish: Fish) => {
-  const radius = fishRadius(fish.level)
+  const radius = fishVisualRadius(fish.level)
   if (fish.x - radius < TANK.left) { fish.x = TANK.left + radius; fish.vx = Math.abs(fish.vx) * 0.48 }
   if (fish.x + radius > TANK.right) { fish.x = TANK.right - radius; fish.vx = -Math.abs(fish.vx) * 0.48 }
+  if (fish.y - radius < TANK.top) {
+    fish.y = TANK.top + radius
+    fish.vy = Math.abs(fish.vy) * 0.25
+  }
   if (fish.y + radius > TANK.bottom) {
     fish.y = TANK.bottom - radius
     fish.vy = -Math.abs(fish.vy) * 0.25
@@ -164,11 +171,11 @@ const resolveBoundary = (fish: Fish) => {
 
 const mergePair = (game: GameModel, a: Fish, b: Fish) => {
   const level = Math.min(MAX_LEVEL, a.level + 1)
-  const radius = fishRadius(level)
+  const radius = fishVisualRadius(level)
   const merged: Fish = {
     id: nextFishId++, level,
     x: clamp((a.x + b.x) / 2, TANK.left + radius, TANK.right - radius),
-    y: Math.max(TANK.top + radius, (a.y + b.y) / 2),
+    y: clamp((a.y + b.y) / 2, TANK.top + radius, TANK.bottom - radius),
     vx: (a.vx + b.vx) * 0.35, vy: -150, rotation: (a.rotation + b.rotation) / 2,
   }
   game.fish = game.fish.filter((fish) => fish.id !== a.id && fish.id !== b.id)
@@ -240,10 +247,11 @@ export const updateGame = (game: GameModel, deltaMs: number) => {
     resolveBoundary(fish)
   })
   resolveCollisions(game)
+  game.fish.forEach((fish) => resolveBoundary(fish))
   if (game.goalPromptVisible) return
   const inDanger = game.settlingMs <= 0 && game.fish.some((fish) => {
     const settled = fish.vy > -40 && Math.abs(fish.vy) < 42
-    return settled && fish.y - fishRadius(fish.level) <= DANGER_LINE
+    return settled && fish.y - fishVisualRadius(fish.level) <= DANGER_LINE
   })
   game.dangerMs = inDanger ? game.dangerMs + dtMs : Math.max(0, game.dangerMs - dtMs * 1.6)
   if (inDanger && game.dangerMs >= DANGER_GRACE_MS && game.fish.length > 0) {
@@ -433,11 +441,11 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel, backgrou
 
 const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
   const showcaseFish: Fish[] = [
-    { id: -101, level: 0, x: 48, y: 325, vx: 0, vy: 0, rotation: -0.08 },
-    { id: -102, level: 1, x: 98, y: 315, vx: 0, vy: 0, rotation: 0.04 },
-    { id: -103, level: 7, x: 180, y: 278, vx: 0, vy: 0, rotation: 0 },
-    { id: -104, level: 1, x: 262, y: 315, vx: 0, vy: 0, rotation: -0.04 },
-    { id: -105, level: 0, x: 313, y: 325, vx: 0, vy: 0, rotation: 0.08 },
+    { id: -101, level: 0, x: 48, y: TANK.bottom - fishVisualRadius(0) - 8, vx: 0, vy: 0, rotation: -0.08 },
+    { id: -102, level: 1, x: 98, y: TANK.bottom - fishVisualRadius(1) - 8, vx: 0, vy: 0, rotation: 0.04 },
+    { id: -103, level: 7, x: 180, y: TANK.bottom - fishVisualRadius(7) - 8, vx: 0, vy: 0, rotation: 0 },
+    { id: -104, level: 1, x: 262, y: TANK.bottom - fishVisualRadius(1) - 8, vx: 0, vy: 0, rotation: -0.04 },
+    { id: -105, level: 0, x: 313, y: TANK.bottom - fishVisualRadius(0) - 8, vx: 0, vy: 0, rotation: 0.08 },
   ]
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
@@ -482,7 +490,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   sortedFish.forEach((fish) => drawFish(ctx, fish, 1, sprite))
   if (game.fish.length === 0 && game.totalDrops === 0) drawShowcaseFish(ctx, sprite)
   if (game.status !== 'gameover') {
-    const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: TANK.top + fishRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
+    const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: TANK.top + fishVisualRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
     drawFish(ctx, preview, game.settlingMs > 0 ? 0.36 : 0.95, sprite)
     ctx.setLineDash([4, 7])
     ctx.strokeStyle = 'rgba(255,157,145,0.72)'

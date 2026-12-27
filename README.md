@@ -8,7 +8,7 @@
 - 同等级合成升级与连锁 Combo
 - 危险线判负、结算和重开
 - 落地页拖动投放与 OpenCard 点击投放
-- 8 级蓝发鲸鱼娘透明精灵图
+- 10 级蓝发鲸鱼娘透明精灵图
 - 精灵图加载失败时保留程序化绘制降级方案
 
 ## 本地开发
@@ -20,7 +20,7 @@ corepack pnpm dev
 
 ## 角色素材说明
 
-`src/assets/fat-fish/whale-girl-levels.png` 是首版 4×2 透明精灵图，按等级 1 到 8 从左到右、从上到下排列。项目中的同一素材也复制到 `opencard/src/assets/fat-fish/`。
+`src/assets/fat-fish/whale-girl-levels.png` 是首版 4×2 透明精灵图，按等级 1 到 8 从左到右、从上到下排列。10 级版本使用 `src/assets/fat-fish/levels/level-1.png` 到 `level-10.png`，项目中的素材也复制到 `opencard/src/assets/fat-fish/`。
 
 当前图片用于玩法原型和视觉评审。若要商业发行或替换为社区二创立绘，请逐项确认作者授权、署名和用途范围。社区鲸鱼娘资源整理页不代表 DeepSeek 官方立场。
 

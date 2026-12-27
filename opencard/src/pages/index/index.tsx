@@ -176,6 +176,7 @@ export default function IndexPage() {
           {canvasInitFailed ? <View className="card-game-error"><Text>成长场加载失败，请重进卡片</Text></View> : null}
           {ui.goalPromptVisible ? (
             <View className="card-game-goal">
+              <View className="card-game-goal-badge"><Text>LV.10</Text></View>
               <Text className="card-game-goal-label">最高等级达成</Text>
               <Text className="card-game-goal-title">海神大肥鱼诞生</Text>
               <Text className="card-game-goal-score">{ui.score}</Text>
@@ -187,6 +188,7 @@ export default function IndexPage() {
           ) : null}
           {ui.status === 'gameover' ? (
             <View className="card-game-result">
+              <View className="card-game-result-badge"><Text>本局结算</Text></View>
               <Text className="card-game-result-label">{ui.gameOverReason === 'manual' ? '主动结束' : '成长场满了'}</Text>
               <Text className="card-game-result-score">{ui.score}</Text>
               <Text className="card-game-result-detail">最高 · {fishName(ui.maxLevel)} · Combo {ui.maxCombo}</Text>
