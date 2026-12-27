@@ -381,6 +381,17 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   }
 }
 
+const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
+  const showcaseFish: Fish[] = [
+    { id: -101, level: 0, x: 48, y: 430, vx: 0, vy: 0, rotation: -0.08 },
+    { id: -102, level: 1, x: 98, y: 423, vx: 0, vy: 0, rotation: 0.04 },
+    { id: -103, level: 7, x: 180, y: 408, vx: 0, vy: 0, rotation: 0 },
+    { id: -104, level: 1, x: 262, y: 423, vx: 0, vy: 0, rotation: -0.04 },
+    { id: -105, level: 0, x: 313, y: 430, vx: 0, vy: 0, rotation: 0.08 },
+  ]
+  showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
+}
+
 export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null) => {
   ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
   drawBackground(ctx, game)
@@ -419,6 +430,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
 
   const sortedFish = [...game.fish].sort((a, b) => a.y - b.y)
   sortedFish.forEach((fish) => drawFish(ctx, fish, 1, sprite))
+  if (game.fish.length === 0 && game.totalDrops === 0) drawShowcaseFish(ctx, sprite)
   if (game.status !== 'gameover') {
     const preview: Fish = { id: -1, level: game.currentLevel, x: game.aimX, y: TANK.top + fishRadius(game.currentLevel) + 5, vx: 0, vy: 0, rotation: 0 }
     drawFish(ctx, preview, game.settlingMs > 0 ? 0.36 : 0.95, sprite)
