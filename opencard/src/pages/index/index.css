@@ -395,11 +395,13 @@
 .fat-fish-gallery-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  padding: 0 2px 8px;
+  gap: 7px;
+  padding: 10px 2px 8px;
 }
 
 .fat-fish-gallery-title {
+  min-width: 0;
+  flex: 1 1 auto;
   color: #203967;
   font-size: 16px;
   font-weight: 800;
@@ -408,6 +410,18 @@
 .fat-fish-gallery-progress {
   color: #7891a8;
   font-size: 9px;
+  white-space: nowrap;
+}
+
+.fat-fish-gallery-close-inline {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #2f4f91;
+  background: #e1f6ff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .fat-fish-gallery-list {

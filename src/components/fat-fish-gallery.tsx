@@ -4,14 +4,16 @@ import { FISH_LEVELS } from '@/lib/fat-fish-config'
 
 type FatFishGalleryProps = {
   maxLevel: number
+  onClose?: () => void
 }
 
-export function FatFishGallery({ maxLevel }: FatFishGalleryProps) {
+export function FatFishGallery({ maxLevel, onClose }: FatFishGalleryProps) {
   return (
     <View className="fat-fish-gallery">
       <View className="fat-fish-gallery-head">
         <Text className="fat-fish-gallery-title">鲸鱼娘图鉴</Text>
         <Text className="fat-fish-gallery-progress">已解锁 {Math.min(maxLevel + 1, FISH_LEVELS.length)}/{FISH_LEVELS.length}</Text>
+        {onClose ? <View className="fat-fish-gallery-close-inline" onClick={onClose}><Text>关闭</Text></View> : null}
       </View>
       <View className="fat-fish-gallery-list">
         {FISH_LEVELS.map((level, index) => {

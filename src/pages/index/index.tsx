@@ -252,8 +252,7 @@ export default function Index() {
       {galleryOpen ? (
         <View className="fish-gallery-overlay">
           <View className="fish-gallery-sheet">
-            <View className="fish-gallery-close" onClick={() => setGalleryOpen(false)}><Text>关闭</Text></View>
-            <FatFishGallery maxLevel={unlockedLevel} />
+            <FatFishGallery maxLevel={unlockedLevel} onClose={() => setGalleryOpen(false)} />
           </View>
         </View>
       ) : null}

@@ -182,8 +182,7 @@ export default function IndexPage() {
         {galleryOpen ? (
           <View className="card-gallery-overlay">
             <View className="card-gallery-sheet">
-              <View className="card-gallery-close" onClick={() => setGalleryOpen(false)}><Text>关闭</Text></View>
-              <FatFishGallery maxLevel={unlockedLevel} />
+              <FatFishGallery maxLevel={unlockedLevel} onClose={() => setGalleryOpen(false)} />
             </View>
           </View>
         ) : null}
