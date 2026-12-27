@@ -154,7 +154,6 @@ export default function IndexPage() {
           </View>
           <View className="card-game-status">
             <View className="card-game-status-title"><View className="card-game-status-dot" /><Text>当前 · {fishName(ui.currentLevel)}</Text></View>
-            <Text className="card-game-hint">{ui.settlingMs > 0 ? '鱼群正在稳定…' : ui.status === 'gameover' ? '重新开始挑战' : '点击成长场落点投放'}</Text>
           </View>
           <View className="card-game-gallery"><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
         </View>

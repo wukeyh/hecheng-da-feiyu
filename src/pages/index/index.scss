@@ -508,5 +508,11 @@ page {
   display: none;
 }
 
+.fish-stage {
+  height: calc((100vw - 44px) * 1.7222);
+  min-height: 0;
+  aspect-ratio: 360 / 620;
+}
+
 
 

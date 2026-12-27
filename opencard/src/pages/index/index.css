@@ -6,7 +6,7 @@
   height: 100%;
   min-height: 0;
   margin: 0 auto;
-  padding: 6px 8px 8px;
+  padding: 4px 6px 6px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -161,6 +161,14 @@
   font-size: 9px;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+.card-game-root {
+  grid-template-rows: 46px minmax(0, 1fr) 44px;
+}
+
+.card-game-stage {
+  border-radius: 21px 21px 15px 15px;
 }
 
 .card-game-combo {

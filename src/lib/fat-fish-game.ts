@@ -40,7 +40,7 @@ export type GameModel = {
 export type GameSnapshot = Pick<GameModel, 'score' | 'maxLevel' | 'combo' | 'status' | 'currentLevel' | 'nextLevel' | 'dangerMs' | 'settlingMs' | 'effectText'>
 
 export const LOGICAL_WIDTH = 360
-export const LOGICAL_HEIGHT = 500
+export const LOGICAL_HEIGHT = 620
 export const CARD_LOGICAL_HEIGHT = 340
 export const tankForHeight = (height: number) => ({
   left: 16,
@@ -399,8 +399,8 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
 
 const drawShowcaseFish = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any) => {
   const tank = tankForHeight(game.viewportHeight)
-  const baseY = tank.bottom - 32
-  const centerY = tank.bottom - 48
+  const baseY = tank.bottom - fishRadius(0) - 8
+  const centerY = tank.bottom - fishRadius(7) - 8
   const showcaseFish: Fish[] = [
     { id: -101, level: 0, x: 48, y: baseY, vx: 0, vy: 0, rotation: -0.08 },
     { id: -102, level: 1, x: 98, y: baseY - 7, vx: 0, vy: 0, rotation: 0.04 },

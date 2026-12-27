@@ -165,7 +165,6 @@ export default function Index() {
 
   const nextFishName = fishName(ui.nextLevel)
   const currentFishName = fishName(ui.currentLevel)
-  const settling = ui.settlingMs > 0 && ui.status !== 'gameover'
 
   return (
     <View className="fish-page">
@@ -219,7 +218,6 @@ export default function Index() {
         </View>
         <View className="fish-action-copy">
           <View className="fish-current-name"><View className="fish-status-dot" /><Text>当前 · {currentFishName}</Text></View>
-          <Text className="fish-action-hint">{settling ? '鱼群正在稳定…' : ui.status === 'gameover' ? '再来一局，继续合成' : '拖动瞄准，松手投放'}</Text>
         </View>
         <View className="fish-gallery-button"><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
         {ui.status === 'gameover' && (

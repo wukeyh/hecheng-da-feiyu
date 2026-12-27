@@ -387,11 +387,11 @@ const drawBackground = (ctx: CanvasRenderingContext2D, game: GameModel) => {
 
 const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
   const showcaseFish: Fish[] = [
-    { id: -101, level: 0, x: 48, y: 306, vx: 0, vy: 0, rotation: -0.08 },
-    { id: -102, level: 1, x: 98, y: 298, vx: 0, vy: 0, rotation: 0.04 },
-    { id: -103, level: 7, x: 180, y: 286, vx: 0, vy: 0, rotation: 0 },
-    { id: -104, level: 1, x: 262, y: 298, vx: 0, vy: 0, rotation: -0.04 },
-    { id: -105, level: 0, x: 313, y: 306, vx: 0, vy: 0, rotation: 0.08 },
+    { id: -101, level: 0, x: 48, y: 315, vx: 0, vy: 0, rotation: -0.08 },
+    { id: -102, level: 1, x: 98, y: 307, vx: 0, vy: 0, rotation: 0.04 },
+    { id: -103, level: 7, x: 180, y: 268, vx: 0, vy: 0, rotation: 0 },
+    { id: -104, level: 1, x: 262, y: 307, vx: 0, vy: 0, rotation: -0.04 },
+    { id: -105, level: 0, x: 313, y: 315, vx: 0, vy: 0, rotation: 0.08 },
   ]
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
