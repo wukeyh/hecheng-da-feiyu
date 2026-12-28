@@ -180,12 +180,6 @@ export default function IndexPage() {
         </View>
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
-          {ui.status === 'playing' && ui.totalDrops > 0 ? (
-            <View className="card-game-restart-trigger" onClick={requestRestart}>
-              <Text className="card-game-restart-trigger-icon">↻</Text>
-              <Text>重开</Text>
-            </View>
-          ) : null}
           {restartConfirmOpen && ui.status === 'playing' ? (
             <View className="card-game-restart-confirm">
               <View className="card-game-restart-confirm-card">
@@ -241,6 +235,12 @@ export default function IndexPage() {
               <Text>目标 LV.10</Text>
             </View>
           </View>
+          {ui.status === 'playing' && ui.totalDrops > 0 ? (
+            <View className="card-game-restart-trigger" onClick={requestRestart}>
+              <Text className="card-game-restart-trigger-icon">↻</Text>
+              <Text>重开</Text>
+            </View>
+          ) : null}
           <View className="card-game-gallery" onClick={() => setGalleryOpen(true)}><View className="card-game-gallery-icon">鲸</View><Text>图鉴</Text></View>
         </View>
         {galleryOpen ? (

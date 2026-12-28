@@ -330,12 +330,6 @@ export default function Index() {
           onMouseMove={handleTouchMove}
           onClick={handleMouseClick}
         />
-        {ui.status === 'playing' && ui.totalDrops > 0 ? (
-          <View className="fish-restart-trigger" onClick={requestRestart}>
-            <Text className="fish-restart-trigger-icon">↻</Text>
-            <Text>重开</Text>
-          </View>
-        ) : null}
         {restartConfirmOpen && ui.status === 'playing' ? (
           <View className="fish-restart-confirm">
             <View className="fish-restart-confirm-card">
@@ -396,6 +390,12 @@ export default function Index() {
         <View className="fish-action-copy">
           <View className="fish-current-name"><View className="fish-status-dot" /><Text>当前 · {currentFishName}</Text></View>
         </View>
+        {ui.status === 'playing' && ui.totalDrops > 0 ? (
+          <View className="fish-restart-trigger" onClick={requestRestart}>
+            <Text className="fish-restart-trigger-icon">↻</Text>
+            <Text>重开</Text>
+          </View>
+        ) : null}
         <View className="fish-gallery-button" onClick={() => setGalleryOpen(true)}><View className="fish-gallery-icon">鲸</View><Text>图鉴</Text></View>
       </View>
 
