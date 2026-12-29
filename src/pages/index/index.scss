@@ -1,83 +1,55 @@
 /* eslint-disable tailwind/no-arbitrary-font-size */
 
+/* eslint-disable tailwind/no-arbitrary-font-size */
 page {
   min-height: 100%;
   background: #dff6ff;
 }
 
-.fish-page,
+.fish-page {
+  box-sizing: border-box;
+}
+
 .fish-page * {
   box-sizing: border-box;
 }
 
 .fish-page {
   position: relative;
-  width: calc(100% - 20px);
   max-width: 520px;
   min-height: 100vh;
-  margin: 0 auto;
-  padding: 14px 12px 18px;
   overflow: hidden;
   color: #173b67;
-  background:
-    linear-gradient(180deg, rgba(231, 249, 255, 0.56), rgba(255, 247, 234, 0.68)),
-    url('../../assets/fat-fish/fat-fish-card-bg-generated-v2.jpg') center / 100% 100%;
-  border: 2px solid rgba(44, 84, 143, 0.22);
   border-radius: 24px;
   box-shadow: 0 18px 40px rgba(41, 82, 132, 0.16), inset 0 0 0 3px rgba(255, 255, 255, 0.5);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 .fish-header {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) 94px;
-  align-items: center;
-  gap: 10px;
-  min-height: 76px;
-  margin-bottom: 12px;
-  padding: 11px 18px 11px 12px;
-  background: rgba(255, 247, 234, 0.9);
-  border: 2px solid rgba(44, 84, 143, 0.18);
   border-radius: 18px 18px 10px 10px;
-  box-shadow: 0 6px 14px rgba(41, 82, 132, 0.09);
 }
 
 .fish-header > View:first-child {
   min-width: 0;
 }
 
-.fish-header-copy {
-  min-width: 0;
-  padding-left: 2px;
-  position: relative;
-  left: 12px;
+.fish-kicker {
+  line-height: 1.3;
 }
 
-.fish-kicker,
-.fish-score-label,
-.fish-next-label,
 .fish-footer-note {
-  display: block;
-  color: #6384b5;
-  font-size: 10px;
   line-height: 1.3;
-  letter-spacing: 1px;
 }
 
 .fish-effect {
   position: absolute;
   top: 72px;
-  left: 50%;
   z-index: 4;
-  margin-left: -68px;
-  padding: 7px 12px;
   border-radius: 999px;
   color: #2f5592;
   background: rgba(255, 247, 234, 0.92);
   box-shadow: 0 6px 14px rgba(41, 82, 132, 0.16);
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
   white-space: nowrap;
 }
 
@@ -93,27 +65,12 @@ page {
   justify-content: center;
   width: 100vw;
   height: 100vh;
-  background: rgba(23, 59, 103, 0.28);
 }
 
 .fish-gallery-sheet {
-  position: absolute;
-  right: 16px;
-  bottom: 76px;
-  left: 16px;
   z-index: 1;
-  width: auto;
-  height: 390px;
-  max-height: calc(100vh - 120px);
-  min-height: 390px;
-  margin: 0;
-  padding: 20px 12px 20px;
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid rgba(44, 84, 143, 0.14);
-  border-radius: 24px;
-  background: #fff8ec;
-  box-shadow: 0 -10px 30px rgba(41, 82, 132, 0.2);
 }
 
 .fish-gallery-close {
@@ -121,7 +78,6 @@ page {
   top: 14px;
   right: 14px;
   z-index: 2;
-  padding: 6px 10px;
   border-radius: 999px;
   color: #2f5592;
   background: #e1f6ff;
@@ -129,81 +85,23 @@ page {
   font-weight: 700;
 }
 
-.fat-fish-gallery-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 4px 12px;
-}
-
-.fat-fish-gallery {
-  padding: 0 12px;
-}
-
-.fish-gallery-sheet .fat-fish-gallery {
-  padding: 0 12px;
-}
-
-/* 图鉴面板：预览端的样式重置会清掉 margin/padding，这里统一改用相对定位控制间距 */
-.fish-gallery-sheet .fat-fish-gallery-head {
-  position: relative;
-  top: 24px;
-  align-items: baseline;
-}
-
-.fish-gallery-sheet .fat-fish-gallery-list {
-  position: relative;
-  top: 32px;
-  left: 12px;
-  gap: 10px;
-  width: calc(100% - 24px);
-}
+/* 闁搞儵绠栨竟宀勬閵忊剝绶查柨娑欏哺椤ｂ晝鎲撮崼銏╀紓闁汇劌瀚悧鍗烆嚕韫囨稑娅㈢紓鍐惧枙缁辨澘銆掗崨顔肩 margin/padding闁挎稑鐭佺换鏍煂瀹€鈧划鐑樼▔閳ь剟寮ㄩ崷顓熸殢闁烩晝顭堥顔锯偓瑙勭煯缂嶅懘骞掕閸╂姊荤壕瀣崺 */
 
 .fish-gallery-sheet .fat-fish-gallery-title {
-  position: relative;
-  top: 0;
-  left: 12px;
   line-height: 1;
   white-space: nowrap;
 }
 
 .fish-gallery-sheet .fat-fish-gallery-progress {
-  position: relative;
-  top: 0;
-  right: 12px;
   line-height: 1;
 }
 
-.fish-gallery-sheet .fat-fish-gallery-image {
-  width: 52px;
-  height: 52px;
-}
-
-.fish-gallery-sheet .fat-fish-gallery-level {
-  margin-top: 5px;
-}
-
-.fish-gallery-sheet .fat-fish-gallery-name {
-  margin-top: 3px;
-}
-
 .fat-fish-gallery-title {
-  min-width: 0;
   flex: 1 1 auto;
-  color: #173b67;
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.fat-fish-gallery-progress {
-  color: #7891a8;
-  font-size: 10px;
-  white-space: nowrap;
 }
 
 .fat-fish-gallery-close-inline {
   flex: 0 0 auto;
-  padding: 6px 10px;
   border-radius: 999px;
   color: #2f5592;
   background: #e1f6ff;
@@ -218,331 +116,404 @@ page {
   gap: 9px;
 }
 
-.fat-fish-gallery-item {
-  min-width: 0;
-  padding: 8px 4px 9px;
-  border-radius: 15px;
-  text-align: center;
-  background: rgba(225, 246, 255, 0.78);
-}
-
-.fat-fish-gallery-item.is-locked {
-  opacity: 0.42;
-}
-
-.fat-fish-gallery-sprite {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 58px;
-}
-
-.fat-fish-gallery-image {
-  display: block;
-  width: 58px;
-  height: 58px;
-}
-
-.fat-fish-gallery-level,
-.fat-fish-gallery-name {
-  display: block;
+.fat-fish-gallery-level {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.fat-fish-gallery-level {
-  margin-top: 3px;
-  color: #7891a8;
-  font-size: 9px;
-}
-
 .fat-fish-gallery-name {
-  margin-top: 2px;
-  color: #173b67;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.fish-title {
-  display: block;
-  margin-top: 2px;
-  color: #173b67;
-  font-size: clamp(24px, 6.5vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.6px;
-  line-height: 1.05;
-}
-
-.fish-subtitle {
-  display: block;
-  margin-top: 4px;
   overflow: hidden;
-  color: rgba(23, 59, 103, 0.62);
-  font-size: 11px;
-  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fish-score-block {
-  flex: 0 0 auto;
-  width: 88px;
-  min-width: 0;
   justify-self: end;
-  margin-right: 4px;
-  padding: 8px 8px 7px;
-  background: #e8f8ff;
-  border: 2px solid rgba(44, 84, 143, 0.28);
-  border-radius: 20px;
-  text-align: center;
-}
-
-.fish-score-value {
-  display: block;
-  margin-top: 2px;
-  color: #ec9851;
-  overflow: hidden;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  line-height: 1;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-
-.fish-best-value {
-  display: block;
-  margin-top: 4px;
-  color: rgba(23, 59, 103, 0.58);
-  font-size: 10px;
-  text-align: center;
 }
 
 .fish-stage {
   position: relative;
   width: 100%;
-  height: min(500px, calc((100vw - 44px) * 1.3889));
-  min-height: 390px;
-  aspect-ratio: 360 / 500;
   overflow: hidden;
   background: #fff7ea;
-  border: 0;
   border-radius: 28px 28px 20px 20px;
   box-shadow: none;
 }
 
+.fish-play-shell {
+  position: relative;
+  width: 100%;
+}
+
 .fish-canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: block;
   width: 100%;
   height: 100%;
   background: transparent;
 }
 
-.fish-canvas-error,
-.fish-result-panel {
+.fish-canvas-error {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 8px;
-  padding: 24px;
   text-align: center;
 }
 
 .fish-canvas-error {
   color: #173b67;
-  background: rgba(255, 247, 234, 0.95);
-}
-
-.fish-canvas-error-small {
-  color: rgba(23, 59, 103, 0.62);
-  font-size: 12px;
-}
-
-.fish-result-panel {
-  inset: auto 14px 14px;
-  gap: 6px;
-  padding: 15px 16px 16px;
-  background: linear-gradient(145deg, rgba(255, 252, 241, 0.98), rgba(255, 241, 215, 0.98));
-  border: 1px solid rgba(47, 85, 146, 0.32);
-  border-radius: 20px;
-  box-shadow: 0 12px 28px rgba(41, 82, 132, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.32);
-}
-
-.fish-result-badge,
-.fish-goal-badge {
-  padding: 5px 11px;
-  border-radius: 999px;
-  color: #fff7ea;
-  background: #2f5592;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  line-height: 1;
-}
-
-.fish-result-overline {
-  color: #ec9851;
-  font-size: 11px;
-  letter-spacing: 1px;
-}
-
-.fish-result-title {
-  color: #173b67;
-  font-size: 23px;
-  font-weight: 800;
-}
-
-.fish-result-score {
-  min-width: 132px;
-  margin: 2px 0 3px;
-  padding: 7px 14px 8px;
-  border-radius: 15px;
-  color: #ec9851;
-  background: rgba(255, 209, 102, 0.2);
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.fish-result-detail {
-  color: rgba(23, 59, 103, 0.68);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.fish-result-restart {
-  min-width: 132px;
-  margin-top: 5px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  color: #fff7ea;
-  background: #ff9b8e;
-  box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22), 0 7px 16px rgba(236, 152, 81, 0.2);
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1;
-  text-align: center;
-}
-
-.fish-restart-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 44px;
-  min-width: 44px;
-  min-height: 26px;
-  padding: 0 3px;
-  border: 1px solid rgba(47, 85, 146, 0.28);
-  border-radius: 999px;
-  color: #2f5592;
-  background: rgba(255, 247, 234, 0.9);
-  box-shadow: 0 5px 12px rgba(41, 82, 132, 0.14);
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.fish-restart-trigger-icon {
-  font-size: 12px;
-  line-height: 1;
 }
 
 .fish-restart-confirm {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 8;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(23, 59, 103, 0.2);
+  background: radial-gradient(circle at 50% 38%, rgba(25, 58, 100, 0.2) 0%, rgba(15, 42, 78, 0.46) 100%);
+  backdrop-filter: blur(3px);
+  animation: fish-restart-fade 160ms ease-out both;
 }
 
 .fish-restart-confirm-card {
+  position: relative;
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 7px;
-  width: 280px;
+  justify-content: flex-start;
+  width: 304px;
   max-width: 100%;
-  padding: 20px 18px 17px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 22px;
-  background: rgba(255, 252, 241, 0.98);
-  box-shadow: 0 14px 30px rgba(23, 59, 103, 0.24), inset 0 0 0 3px rgba(255, 255, 255, 0.34);
+  overflow: visible;
+  border-radius: 26px;
+  background: radial-gradient(circle at 14% 10%, rgba(255, 209, 102, 0.26), rgba(255, 209, 102, 0) 36%), radial-gradient(circle at 88% 92%, rgba(111, 200, 230, 0.3), rgba(111, 200, 230, 0) 42%), linear-gradient(180deg, #fffdf7 0%, #fff4e1 100%);
+  box-shadow: 0 0 0 1px rgba(45, 90, 150, 0.12), 0 22px 46px rgba(12, 38, 72, 0.38), 0 6px 16px rgba(12, 38, 72, 0.2), inset 0 0 0 2px rgba(255, 255, 255, 0.72);
   text-align: center;
+  transform: translateY(-34px);
+  animation: fish-restart-card-pop 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
 }
 
-.fish-restart-confirm-kicker {
-  color: #d78b41;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.fish-restart-confirm-title {
-  color: #173b67;
-  font-size: 21px;
-  font-weight: 800;
-}
-
-.fish-restart-confirm-detail {
-  color: rgba(23, 59, 103, 0.66);
-  font-size: 12px;
-}
-
-.fish-restart-confirm-actions {
-  display: flex;
-  gap: 8px;
+.fish-restart-confirm-space-a {
+  flex: 0 0 auto;
   width: 100%;
-  margin-top: 5px;
 }
 
-.fish-restart-confirm-cancel,
-.fish-restart-confirm-submit {
-  flex: 1 1 0;
-  padding: 10px 8px;
-  border-radius: 999px;
+.fish-restart-confirm-space-b {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.fish-restart-confirm-space-c {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.fish-restart-confirm-space-d {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.fish-restart-confirm-space-e {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.fish-restart-confirm-space-f {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.fish-restart-confirm-space-a {
+  height: 12px;
+}
+
+.fish-restart-confirm-space-b {
+  height: 9px;
+}
+
+.fish-restart-confirm-space-c {
+  height: 8px;
+}
+
+.fish-restart-confirm-space-d {
+  height: 12px;
+}
+
+.fish-restart-confirm-space-e {
+  height: 14px;
+}
+
+.fish-restart-confirm-space-f {
+  height: 18px;
+}
+
+.fish-restart-confirm-bubble {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.fish-restart-confirm-bubble-a {
+  top: 18px;
+  right: 20px;
+  width: 22px;
+  height: 22px;
+  background: rgba(111, 200, 230, 0.26);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.fish-restart-confirm-bubble-b {
+  top: 46px;
+  right: 48px;
+  width: 8px;
+  height: 8px;
+  background: rgba(111, 200, 230, 0.42);
+}
+
+.fish-restart-confirm-bubble-c {
+  bottom: 104px;
+  left: -9px;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 209, 102, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.fish-restart-confirm-hero {
+  position: relative;
+  flex: 0 0 36px;
+  width: 66px;
+  height: 36px;
+}
+
+.fish-restart-confirm-avatar {
+  position: absolute;
+  top: -30px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #d9f5ff 56%, #aee3fa 100%);
+  box-shadow: inset 0 0 0 2px #ffffff, inset 0 -5px 10px rgba(98, 186, 226, 0.3), 0 0 0 2px rgba(45, 90, 150, 0.16), 0 10px 20px rgba(15, 44, 82, 0.24);
+}
+
+.fish-restart-confirm-avatar-img {
+  display: block;
+  width: 50px;
+  height: 50px;
+}
+
+.fish-restart-confirm-avatar-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb39d 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 2px #ffffff, 0 3px 8px rgba(203, 106, 95, 0.4);
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
 }
 
+.fish-restart-confirm-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  gap: 5px;
+  width: 88px;
+  height: 22px;
+  border-radius: 999px;
+  color: #c4762c;
+  background: rgba(255, 236, 205, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(236, 152, 81, 0.3);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.fish-restart-confirm-kicker-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff8a76;
+  box-shadow: 0 0 0 2px rgba(255, 138, 118, 0.18);
+}
+
+.fish-restart-confirm-title {
+  display: block;
+  color: #173b67;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.25;
+}
+
+.fish-restart-confirm-detail {
+  display: block;
+  color: rgba(23, 59, 103, 0.62);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.fish-restart-confirm-record {
+  display: flex;
+  align-items: center;
+  flex: 0 0 52px;
+  width: 264px;
+  max-width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(234, 249, 255, 0.92) 0%, rgba(214, 243, 255, 0.86) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(45, 90, 150, 0.12), 0 3px 8px rgba(41, 82, 132, 0.06);
+}
+
+.fish-restart-confirm-record-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-width: 0;
+}
+
+.fish-restart-confirm-record-label {
+  color: #6f8cae;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1;
+}
+
+.fish-restart-confirm-record-value {
+  color: #2d5a96;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.fish-restart-confirm-record-value.is-score {
+  color: #ec9851;
+}
+
+.fish-restart-confirm-record-divider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 26px;
+  background: rgba(45, 90, 150, 0.14);
+}
+
+.fish-restart-confirm-actions {
+  display: flex;
+  gap: 10px;
+  flex: 0 0 44px;
+  width: 264px;
+  max-width: 100%;
+  height: 44px;
+}
+
 .fish-restart-confirm-cancel {
-  color: #2f5592;
-  background: #e1f6ff;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .fish-restart-confirm-submit {
-  color: #fff7ea;
-  background: #ff9b8e;
-  box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22);
-}
-
-.fish-goal-panel {
-  position: absolute;
-  inset: 50% 18px auto;
-  z-index: 4;
+  flex: 1 1 0;
   display: flex;
   align-items: center;
-  flex-direction: column;
-  gap: 7px;
-  padding: 17px 18px 16px;
-  transform: translateY(-50%);
-  border: 1px solid rgba(231, 168, 93, 0.72);
-  border-radius: 22px;
-  color: #173b67;
-  background: linear-gradient(145deg, rgba(255, 252, 241, 0.99), rgba(255, 239, 207, 0.98));
-  box-shadow: 0 14px 30px rgba(41, 82, 132, 0.28), inset 0 0 0 3px rgba(255, 255, 255, 0.36);
-  text-align: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fish-restart-confirm-cancel {
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f8fdff 0%, #e2f6ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 0 rgba(45, 90, 150, 0.14);
+}
+
+.fish-restart-confirm-submit {
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #de7c69, 0 9px 18px rgba(226, 110, 92, 0.3);
+}
+
+.fish-restart-confirm-submit-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+@keyframes fish-restart-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fish-restart-card-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-34px) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fish-restart-confirm {
+    animation: none;
+  }
+  .fish-restart-confirm-card {
+    animation: none;
+  }
 }
 
 .fish-goal-overline {
@@ -552,177 +523,50 @@ page {
   letter-spacing: 1px;
 }
 
-.fish-goal-title {
-  color: #173b67;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.fish-goal-detail {
-  color: rgba(23, 59, 103, 0.66);
-  font-size: 12px;
-}
-
 .fish-goal-score {
-  min-width: 126px;
-  margin: 2px 0 3px;
-  padding: 7px 14px 8px;
   border-radius: 15px;
-  color: #ec9851;
-  background: rgba(255, 209, 102, 0.2);
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.fish-goal-actions {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-  margin-top: 4px;
-}
-
-.fish-goal-continue,
-.fish-goal-finish {
-  flex: 1 1 0;
-  padding: 10px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.fish-goal-continue {
-  color: #fff7ea;
-  background: #ff9b8e;
-  box-shadow: 0 4px 0 rgba(203, 106, 95, 0.22), 0 6px 14px rgba(236, 152, 81, 0.2);
-}
-
-.fish-goal-finish {
-  color: #2f5592;
-  background: #e1f6ff;
-}
-
-.fish-control-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 68px;
-  margin-top: 13px;
-  padding: 9px 0;
-  border-top: 2px dashed rgba(44, 84, 143, 0.24);
-  border-bottom: 2px dashed rgba(44, 84, 143, 0.24);
 }
 
 .fish-next-box {
   flex: 0 0 84px;
-  min-width: 84px;
-  padding: 8px 9px;
-  background: rgba(255, 247, 234, 0.92);
-  border: 2px solid #2f5592;
-  border-radius: 15px;
 }
 
-.fish-next-name,
-.fish-next-level,
-.fish-current-name,
 .fish-action-hint {
   display: block;
 }
 
-.fish-next-name {
-  margin-top: 3px;
-  overflow: hidden;
-  color: #2f5592;
-  font-size: 14px;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fish-next-level {
-  margin-top: 2px;
-  color: rgba(23, 59, 103, 0.55);
-  font-size: 10px;
-}
-
 .fish-action-copy {
   flex: 1 1 auto;
-  min-width: 0;
 }
 
 .fish-current-name {
-  overflow: hidden;
   color: #173b67;
-  font-size: 13px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fish-action-hint {
-  margin-top: 4px;
   overflow: hidden;
   color: rgba(23, 59, 103, 0.66);
-  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fish-gallery-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex: 0 0 auto;
-  min-height: 40px;
-  border-radius: 999px;
-  font-weight: 800;
-  line-height: 1;
   white-space: nowrap;
 }
 
 .fish-gallery-button {
-  min-width: 86px;
-  padding: 0 10px;
-  color: #2f5592;
-  font-size: 11px;
-  text-align: center;
-  background: #fff7ea;
-  border: 2px solid #2f5592;
-  box-shadow: 0 3px 0 rgba(47, 85, 146, 0.14);
-}
-
-.fish-feedback-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 28px;
-  margin-top: 4px;
-  padding: 0 4px;
-  color: rgba(23, 59, 103, 0.62);
-  font-size: 10px;
-}
-
-.fish-feedback-toggle {
-  min-width: 48px;
-  padding: 5px 9px;
-  border-radius: 999px;
-  color: #2f5592;
-  background: rgba(225, 246, 255, 0.92);
-  font-size: 10px;
-  font-weight: 800;
   text-align: center;
 }
 
 .fish-footer-note {
-  display: flex;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
   min-height: 24px;
-  margin-top: 9px;
-  padding: 4px 6px 0;
   color: rgba(23, 59, 103, 0.66);
   font-size: 10px;
   letter-spacing: 0;
@@ -731,82 +575,35 @@ page {
 @media (max-width: 380px) {
   .fish-page {
     width: 100%;
-    padding: 10px 10px 14px;
     border-radius: 18px;
   }
-
-  .fish-header {
-    min-height: 70px;
-    margin-bottom: 10px;
-    padding: 9px 10px;
-  }
-
-  .fish-title {
-    font-size: 24px;
-  }
-
   .fish-score-block {
-    width: 88px;
     min-width: 0;
-    margin-right: 4px;
-    padding: 7px 8px 6px;
   }
-
-  .fish-score-value {
-    font-size: 23px;
-  }
-
-  .fish-control-row {
-    gap: 7px;
-    min-height: 62px;
-    margin-top: 11px;
-  }
-
   .fish-next-box {
     flex-basis: 75px;
     min-width: 75px;
-    padding: 7px 7px;
   }
-
+  .fish-pause-trigger {
+    font-size: 9px;
+  }
   .fish-gallery-button {
-    min-width: 80px;
-    padding: 0 8px;
     font-size: 10px;
   }
-
   .fish-footer-note {
     font-size: 9px;
   }
 }
-
 @media (max-height: 760px) {
-  .fish-page {
-    padding-top: 8px;
-    padding-bottom: 10px;
-  }
-
   .fish-header {
     min-height: 66px;
-    margin-bottom: 8px;
   }
-
   .fish-title {
     font-size: 22px;
   }
-
   .fish-control-row {
     min-height: 58px;
-    margin-top: 9px;
   }
-
-  .fish-footer-note {
-    margin-top: 6px;
-  }
-}
-
-.fish-header {
-  border: 0;
-  box-shadow: none;
 }
 
 .fish-kicker {
@@ -818,7 +615,14 @@ page {
   letter-spacing: 0;
 }
 
-.fish-kicker-dot,
+.fish-kicker-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f39b73;
+}
+
 .fish-status-dot {
   flex: 0 0 auto;
   width: 7px;
@@ -831,101 +635,17 @@ page {
   box-shadow: 0 0 0 4px rgba(243, 155, 115, 0.16);
 }
 
-.fish-score-block {
-  border: 0;
-  border-radius: 18px;
-  background: #e1f6ff;
-  box-shadow: inset 0 0 0 1px rgba(44, 84, 143, 0.08), 0 5px 12px rgba(41, 82, 132, 0.08);
-}
-
-.fish-control-row {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 44px 76px;
-  align-items: center;
-  gap: 12px;
-  min-height: 68px;
-  padding: 12px 2px 4px;
-  border-top: 1px solid rgba(44, 84, 143, 0.18);
-  border-bottom: 0;
-  background: transparent;
-}
-
-.fish-next-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 96px;
-  min-width: 0;
-  padding: 9px 8px 9px 6px;
-  border: 0;
-  border-radius: 17px;
-  background: rgba(255, 247, 233, 0.96);
-}
-
-.fish-next-thumb {
-  display: block;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: #e5f8ff;
-}
-
-.fish-next-copy {
-  min-width: 0;
-}
-
-.fish-next-label,
-.fish-next-level {
-  font-size: 10px;
-}
-
-.fish-next-name {
-  margin-top: 3px;
-  font-size: 13px;
-}
-
 .fish-current-name {
   display: flex;
   align-items: center;
-  gap: 6px;
-  overflow: hidden;
   font-size: 14px;
 }
 
 .fish-action-hint {
-  margin-top: 5px;
-  font-size: 11px;
-}
-
-.fish-gallery-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 76px;
-  min-width: 76px;
-  height: 42px;
-  min-height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 18px;
-  color: #2d5a96;
-  background: #dff7ff;
-  box-shadow: none;
   font-size: 11px;
 }
 
 .fish-gallery-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  color: #fff;
-  background: #2d5a96;
-  font-size: 10px;
   font-weight: 800;
 }
 
@@ -936,8 +656,2239 @@ page {
 .fish-stage {
   height: calc((100vw - 44px) * 1.7222);
   min-height: 0;
-  aspect-ratio: 360 / 620;
+  aspect-ratio: 360/620;
 }
 
+.fish-next-box {
+  overflow: visible;
+}
 
+.fish-current-name {
+  gap: 5px;
+  overflow: hidden;
+}
 
+@media (max-width: 380px) {
+  .fish-next-thumb-frame {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+  .fish-next-thumb {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+  .fish-pause-trigger {
+    width: 42px;
+    min-width: 42px;
+  }
+  .fish-restart-trigger {
+    width: 42px;
+    min-width: 42px;
+  }
+  .fish-gallery-button {
+    width: 54px;
+    min-width: 54px;
+  }
+}
+/* ============================================================
+   閻熸瑥妫滈～搴ㄥ础閸モ晠鐛?v2闁挎稒姘ㄧ划鐑樼▔閳ь剟骞撹箛姘辩彾 / 缂佹柨顑勭紞瀣⒓閺夋垵顨?/ 闁搞儳鍋撻悥?/ 闁绘鍩栭埀顑跨瀵姤锛?   濡澘瀚～宥囩博椤栨瑧绐楅梺鎻掔Ф閻?margin / padding / border闁挎稑鐭傚Λ璺ㄦ崉濠靛牏鍩犲☉鎾亾闁?   flex gap闁靛棔绀佸ù鎰偓瑙勮壘椤旀梹顨囧Ο绯曞亾娴ｇ儤绁查悗鐢垫嚀閻ｇ偓鎷呭鍕憿 box-shadow inset 闁硅绻楃粩鐔衡偓鍦仧楠炲洭濡?   ============================================================ */
+/* ---------- 濡炪倕鐖奸崕鎾冀閸ヮ剦鏆柛?---------- */
+.fish-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 72px;
+  min-height: 72px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.fish-header-copy {
+  position: relative;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fish-title {
+  display: block;
+  color: #143a66;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.08;
+}
+
+.fish-subtitle-pill {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 178px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(225, 246, 255, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(41, 82, 132, 0.08);
+}
+
+.fish-subtitle-dot {
+  position: relative;
+  left: 10px;
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff9b8e;
+  box-shadow: 0 0 0 2px rgba(255, 155, 142, 0.2);
+}
+
+.fish-subtitle {
+  position: relative;
+  left: 10px;
+  display: block;
+  overflow: visible;
+  color: rgba(23, 59, 103, 0.68);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.fish-score-block {
+  position: relative;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  flex: 0 0 92px;
+  gap: 2px;
+  width: 92px;
+  min-width: 0;
+  height: 60px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 82% 14%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 36%), linear-gradient(180deg, #ecfaff 0%, #d8f3ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 10px rgba(41, 82, 132, 0.1);
+  text-align: center;
+  transform: none;
+}
+
+.fish-score-label {
+  display: block;
+  color: #6d8dae;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1;
+}
+
+.fish-score-value {
+  display: block;
+  overflow: hidden;
+  color: #ec9851;
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.4px;
+  line-height: 1.05;
+  text-overflow: clip;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+
+.fish-best-value {
+  display: block;
+  width: 68px;
+  height: 15px;
+  overflow: hidden;
+  border-radius: 999px;
+  color: rgba(23, 59, 103, 0.62);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.08);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fish-score-value.is-long {
+  font-size: 17px;
+  letter-spacing: -1px;
+}
+
+/* ---------- 鐎殿喒鍋撳┑顔碱儐瑜颁胶绮?---------- */
+.fish-start-hint {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 8px;
+  width: 196px;
+  height: 48px;
+  border-radius: 24px;
+  color: #173b67;
+  background: rgba(255, 251, 243, 0.94);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 18px rgba(41, 82, 132, 0.16);
+  text-align: center;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.fish-start-hint-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #2d5a96;
+  background: linear-gradient(180deg, #e9faff 0%, #bfeaff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(98, 186, 226, 0.25), 0 3px 7px rgba(41, 82, 132, 0.14);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-start-hint-copy {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fish-start-hint-title {
+  color: #173b67;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-start-hint-detail {
+  color: rgba(47, 85, 146, 0.7);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- 闁哄棗鍊告禒鐘绘焼椤旀儳鍏?---------- */
+.fish-pause-veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 247, 234, 0.5);
+  backdrop-filter: blur(2px);
+  animation: fish-restart-fade 160ms ease-out both;
+}
+
+.fish-pause-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  width: 200px;
+  height: 112px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(255, 244, 225, 0.98) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(45, 90, 150, 0.14), 0 14px 30px rgba(15, 42, 78, 0.26);
+}
+
+.fish-pause-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #8fcff0 0%, #5fb2de 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 4px 10px rgba(58, 130, 180, 0.32);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-pause-card-title {
+  color: #173b67;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.fish-pause-card-detail {
+  color: rgba(23, 59, 103, 0.6);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* ---------- 閹煎瓨娲熼崕鎾箳瑜嶉崺妤呭冀?---------- */
+.fish-control-row {
+  display: grid;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  background: transparent;
+}
+
+.fish-next-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100px;
+  min-width: 0;
+  height: 52px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff3df 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 8px rgba(41, 82, 132, 0.08);
+  transform: translateX(6px);
+}
+
+.fish-next-thumb-frame {
+  overflow: visible;
+}
+
+.fish-next-thumb {
+  object-fit: contain;
+}
+
+.fish-next-copy {
+  align-items: flex-start;
+}
+
+.fish-next-level {
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.08);
+}
+
+.fish-action-copy {
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.fish-current-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f4fcff 0%, #def5ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 8px rgba(41, 82, 132, 0.08);
+}
+
+.fish-pause-trigger {
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f2fcff 0%, #d8f3ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 0 rgba(45, 90, 150, 0.14), 0 6px 12px rgba(41, 82, 132, 0.08);
+}
+
+.fish-restart-trigger {
+  color: #2d5a96;
+  background: linear-gradient(180deg, #fffdf7 0%, #ffeed6 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 0 rgba(45, 90, 150, 0.14), 0 6px 12px rgba(41, 82, 132, 0.08);
+}
+
+.fish-gallery-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: inherit;
+  background: #d9f3ff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(45, 90, 150, 0.1);
+  font-size: inherit;
+}
+
+.fish-gallery-icon-img {
+  display: block;
+}
+
+.fish-pause-trigger:active {
+  transform: translateY(2px);
+}
+
+.fish-restart-trigger:active {
+  transform: translateY(2px);
+}
+
+.fish-gallery-button:active {
+  transform: translateY(2px);
+}
+
+/* ---------- 闂佹彃绉寸槐鎴濐嚕閸︻厾宕堕柟绋款槸鐢洭骞€?---------- */
+.fish-restart-confirm-cancel:active {
+  transform: translateY(2px);
+}
+.fish-restart-confirm-submit:active {
+  transform: translateY(2px);
+}
+
+/* ---------- 闁搞儵绠栨竟宀勬閵忊剝绶?---------- */
+.fish-gallery-overlay {
+  background: rgba(17, 43, 78, 0.36);
+}
+
+.fish-gallery-sheet {
+  position: absolute;
+  right: 14px;
+  bottom: 72px;
+  left: 14px;
+  width: auto;
+  height: 374px;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: radial-gradient(circle at 12% 0%, rgba(255, 209, 102, 0.18), rgba(255, 209, 102, 0) 36%), linear-gradient(180deg, #fffdf8 0%, #fff4e2 100%);
+  box-shadow: 0 0 0 1px rgba(45, 90, 150, 0.14), inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 -12px 34px rgba(15, 42, 78, 0.28);
+}
+
+.fish-gallery-sheet .fat-fish-gallery {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+}
+
+.fat-fish-gallery-grip {
+  flex: 0 0 4px;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(45, 90, 150, 0.22);
+}
+
+.fat-fish-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 90%;
+  height: 26px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-head {
+  position: static;
+  top: 0;
+  left: 0;
+  align-items: center;
+}
+
+.fat-fish-gallery-head-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fat-fish-gallery-title {
+  display: block;
+  min-width: 0;
+  color: #173b67;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-title {
+  position: static;
+  top: 0;
+  left: 0;
+}
+
+.fat-fish-gallery-progress {
+  color: #7891a8;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-progress {
+  position: static;
+  top: 0;
+  right: 0;
+}
+
+.fat-fish-gallery-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f2fcff 0%, #d8f3ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(41, 82, 132, 0.1);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fat-fish-gallery-close:active {
+  transform: translateY(1px);
+}
+
+.fat-fish-gallery-bar {
+  position: relative;
+  flex: 0 0 6px;
+  width: 90%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(45, 90, 150, 0.12);
+  box-shadow: inset 0 1px 2px rgba(15, 42, 78, 0.1);
+}
+
+.fat-fish-gallery-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7fd7f0 0%, #ffb199 100%);
+}
+
+.fish-gallery-sheet .fat-fish-gallery-list {
+  position: static;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 90%;
+}
+
+.fat-fish-gallery-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  height: 88px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f6fdff 0%, #e3f6ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  text-align: center;
+}
+
+.fat-fish-gallery-item.is-locked {
+  opacity: 1;
+  background: rgba(232, 242, 249, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.06);
+}
+
+.fat-fish-gallery-sprite {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+}
+
+.fat-fish-gallery-image {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+.fish-gallery-sheet .fat-fish-gallery-image {
+  width: 48px;
+  height: 48px;
+}
+
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-image {
+  opacity: 0.26;
+}
+
+.fat-fish-gallery-lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #6d8dae;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+.fat-fish-gallery-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 14px;
+  border-radius: 999px;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: 0 2px 4px rgba(203, 106, 95, 0.3);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+
+.fat-fish-gallery-level {
+  display: block;
+  color: #6d8dae;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1;
+}
+
+.fat-fish-gallery-name {
+  display: block;
+  max-width: 92%;
+  color: #173b67;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-level {
+  color: #8ba4bd;
+}
+
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-name {
+  color: #8ba4bd;
+}
+
+/* ---------- LV.10 閺夊牏鍋撻崹姘舵閵忊剝绶?---------- */
+.fish-goal-panel {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  bottom: auto;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  height: 282px;
+  overflow: visible;
+  border-radius: 26px;
+  color: #173b67;
+  background: radial-gradient(circle at 50% 6%, rgba(255, 209, 102, 0.42), rgba(255, 209, 102, 0) 44%), linear-gradient(180deg, #fffdf6 0%, #fff2d2 100%);
+  box-shadow: 0 0 0 1px rgba(214, 154, 65, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 18px 38px rgba(15, 42, 78, 0.34);
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.fish-goal-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 209, 102, 0.7);
+  pointer-events: none;
+}
+
+.fish-goal-spark-a {
+  top: 22px;
+  right: 26px;
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+}
+
+.fish-goal-spark-b {
+  top: 58px;
+  left: 24px;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.22);
+}
+
+.fish-goal-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #ffe9b0 60%, #ffd166 100%);
+  box-shadow: inset 0 0 0 2px #ffffff, inset 0 -4px 8px rgba(214, 154, 65, 0.28), 0 0 0 2px rgba(214, 154, 65, 0.4), 0 8px 16px rgba(120, 84, 20, 0.24);
+}
+
+.fish-goal-avatar-img {
+  display: block;
+  width: 62px;
+  height: 62px;
+}
+
+.fish-goal-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 22px;
+  border-radius: 999px;
+  color: #7a5210;
+  background: linear-gradient(180deg, #ffe7a0 0%, #ffd166 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 3px 6px rgba(180, 128, 35, 0.25);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  line-height: 1;
+}
+
+.fish-goal-title {
+  color: #173b67;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+}
+
+.fish-goal-detail {
+  color: rgba(23, 59, 103, 0.64);
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.fish-goal-score-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 4px;
+  width: 160px;
+  height: 48px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.96), rgba(255, 233, 180, 0.9));
+  box-shadow: inset 0 0 0 1px rgba(214, 154, 65, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.fish-goal-score {
+  min-width: 0;
+  color: #ec9851;
+  background: transparent;
+  font-size: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.fish-goal-score-unit {
+  color: #b07a2c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fish-goal-actions {
+  display: flex;
+  gap: 10px;
+  width: 264px;
+  max-width: 100%;
+  height: 42px;
+}
+
+.fish-goal-continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  height: 42px;
+  min-width: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fish-goal-finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  height: 42px;
+  min-width: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fish-goal-finish {
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f8fdff 0%, #e2f6ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 0 rgba(45, 90, 150, 0.14);
+}
+
+.fish-goal-continue {
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #de7c69, 0 9px 18px rgba(226, 110, 92, 0.3);
+}
+
+/* ---------- 缂備焦鎸鹃悾濠氭閵忊剝绶?---------- */
+.fish-result-panel {
+  position: absolute;
+  top: auto;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 0%, rgba(111, 200, 230, 0.22), rgba(111, 200, 230, 0) 42%), linear-gradient(180deg, #fffdf7 0%, #fff2dc 100%);
+  box-shadow: 0 0 0 1px rgba(45, 90, 150, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 16px 34px rgba(15, 42, 78, 0.3);
+  text-align: center;
+}
+
+.fish-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 22px;
+}
+
+.fish-result-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 22px;
+  border-radius: 999px;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #3f6ea8 0%, #2d5a96 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 3px 6px rgba(20, 48, 86, 0.24);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  line-height: 1;
+}
+
+.fish-result-record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 22px;
+  border-radius: 999px;
+  color: #7a5210;
+  background: linear-gradient(180deg, #ffe7a0 0%, #ffd166 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 3px 6px rgba(180, 128, 35, 0.25);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  line-height: 1;
+}
+
+.fish-result-overline {
+  color: #d18443;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.fish-result-title {
+  color: #173b67;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+}
+
+.fish-result-score-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 180px;
+  height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.96), rgba(255, 233, 180, 0.9));
+  box-shadow: inset 0 0 0 1px rgba(214, 154, 65, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.fish-result-score {
+  min-width: 0;
+  border-radius: 0;
+  color: #ec9851;
+  background: transparent;
+  font-size: 36px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.fish-result-score-unit {
+  color: #b07a2c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fish-result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 264px;
+  max-width: 100%;
+}
+
+.fish-result-stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  height: 40px;
+  min-width: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.1);
+}
+
+.fish-result-stat-label {
+  color: #6d8dae;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1;
+}
+
+.fish-result-stat-value {
+  display: block;
+  max-width: 88%;
+  overflow: hidden;
+  color: #173b67;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-result-detail {
+  width: 264px;
+  max-width: 100%;
+  color: rgba(23, 59, 103, 0.58);
+  font-size: 9.5px;
+  line-height: 1.2;
+}
+
+.fish-result-actions {
+  display: flex;
+  gap: 10px;
+  width: 264px;
+  max-width: 100%;
+  height: 46px;
+}
+
+.fish-result-gallery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 86px;
+  height: 46px;
+  border-radius: 999px;
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f8fdff 0%, #e2f6ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 0 rgba(45, 90, 150, 0.14);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fish-result-restart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  gap: 5px;
+  min-width: 0;
+  height: 46px;
+  border-radius: 999px;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #de7c69, 0 9px 18px rgba(226, 110, 92, 0.3);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fish-result-restart-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.fish-result-gallery:active {
+  transform: translateY(2px);
+}
+
+.fish-result-restart:active {
+  transform: translateY(2px);
+}
+
+/* ---------- 閻忓繐绻愰惈鍡涙焻閸岀偛甯?---------- */
+@media (max-width: 380px) {
+  .fish-header {
+    gap: 6px;
+    height: 68px;
+    min-height: 68px;
+  }
+  .fish-title {
+    font-size: 24px;
+  }
+  .fish-subtitle-pill {
+    width: 166px;
+  }
+  .fish-score-block {
+    flex-basis: 88px;
+    width: 88px;
+    height: 58px;
+  }
+  .fish-score-value {
+    font-size: 22px;
+  }
+  .fish-control-row {
+    grid-template-columns: 100px minmax(0, 1fr) 142px;
+    gap: 6px;
+    min-height: 70px;
+  }
+  .fish-next-box {
+    width: 100px;
+    gap: 5px;
+  }
+  .fish-next-copy {
+    max-width: 52px;
+  }
+  .fish-action-group {
+    width: 142px;
+    min-width: 142px;
+    gap: 6px;
+  }
+  .fish-result-panel {
+    left: 10px;
+    right: 10px;
+  }
+  .fish-goal-panel {
+    left: 10px;
+    right: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .fish-current-thumb-frame {
+    display: none;
+  }
+  .fish-title {
+    font-size: 22px;
+  }
+  .fish-subtitle-pill {
+    width: 156px;
+  }
+  .fish-subtitle {
+    font-size: 9.5px;
+  }
+}
+/* ---------- 闁煎啿鏈▍娆撳础閸モ晠鐛撻柨娑欑濞呮帡宕楁径瀣祷闁汇垼顕чˇ璇差浖?+ 婵ê顕鍫ユ偝閼姐倖瀚呴柛娆忕Т閸?---------- */
+.fish-page {
+  background: linear-gradient(180deg, rgba(255, 250, 242, 0.66) 0%, rgba(255, 248, 238, 0.76) 45%, rgba(255, 246, 234, 0.82) 100%), url("../../assets/fat-fish/fat-fish-card-bg-v2.jpg") center/cover no-repeat;
+  background-color: #fff7ea;
+}
+
+.fish-stage-glass {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 26px;
+  pointer-events: none;
+  background: linear-gradient(114deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.2) 10%, rgba(255, 255, 255, 0.03) 15%, rgba(255, 255, 255, 0) 19%), linear-gradient(114deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, 0.12) 28.5%, rgba(255, 255, 255, 0) 33%), radial-gradient(ellipse 85% 50% at 50% -8%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 72%);
+}
+
+/* ---------- 閹煎瓨娲橀悥顕€鏁嶅璺侯殭闂傚啰鍠庨崹顏堝础?+ 缂佹稑顦妵鍥箼瀹ュ嫮绋婇柛?---------- */
+.fish-control-row {
+  grid-template-columns: 2px minmax(0, 1fr) 156px 2px;
+  column-gap: 8px;
+  row-gap: 0;
+  min-height: 74px;
+}
+
+.fish-queue-card {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 52px;
+  min-width: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff3df 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 8px rgba(41, 82, 132, 0.08);
+}
+
+.fish-queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+}
+
+.fish-queue-divider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 28px;
+  background: rgba(45, 90, 150, 0.16);
+}
+
+.fish-next-thumb-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #c9f0ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(45, 90, 150, 0.12);
+}
+
+.fish-current-thumb-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #c9f0ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(45, 90, 150, 0.12);
+}
+
+.fish-next-thumb {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.fish-current-thumb {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.fish-next-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 0 1 auto;
+  gap: 2px;
+  min-width: 0;
+  max-width: 56px;
+}
+
+.fish-current-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 0 1 auto;
+  gap: 2px;
+  min-width: 0;
+  max-width: 56px;
+}
+
+.fish-next-label {
+  display: block;
+  height: 11px;
+  color: #6d8dae;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 11px;
+}
+
+.fish-current-label {
+  display: block;
+  height: 11px;
+  color: #6d8dae;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 11px;
+}
+
+.fish-next-name {
+  display: block;
+  max-width: 100%;
+  height: 14px;
+  overflow: hidden;
+  color: #173b67;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-current-value {
+  display: block;
+  max-width: 100%;
+  height: 14px;
+  overflow: hidden;
+  color: #173b67;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fish-next-level {
+  display: block;
+  width: 36px;
+  height: 14px;
+  border-radius: 999px;
+  color: #2d5a96;
+  background: rgba(111, 200, 230, 0.24);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+
+.fish-action-copy {
+  display: none;
+}
+
+.fish-action-group {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 156px;
+  min-width: 156px;
+  transform: none;
+}
+
+.fish-pause-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 48px;
+  min-width: 48px;
+  height: 52px;
+  min-height: 52px;
+  border-radius: 17px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-restart-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 48px;
+  min-width: 48px;
+  height: 52px;
+  min-height: 52px;
+  border-radius: 17px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-gallery-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 48px;
+  min-width: 48px;
+  height: 52px;
+  min-height: 52px;
+  border-radius: 17px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-pause-trigger-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.fish-restart-trigger-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.fish-gallery-button {
+  gap: 2px;
+  color: #2d5a96;
+  background: linear-gradient(180deg, #fffdf7 0%, #ffeed6 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 0 rgba(45, 90, 150, 0.14), 0 6px 12px rgba(41, 82, 132, 0.08);
+}
+
+.fish-gallery-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.fish-gallery-icon-img {
+  width: 26px;
+  height: 26px;
+}
+
+@media (max-width: 360px) {
+  .fish-control-row {
+    grid-template-columns: 0px minmax(0, 1fr) 144px 0px;
+    column-gap: 6px;
+  }
+  .fish-queue-card {
+    gap: 4px;
+  }
+  .fish-queue-item {
+    flex: 1 1 0;
+    gap: 3px;
+    width: auto;
+  }
+  .fish-queue-divider {
+    display: none;
+  }
+  .fish-next-thumb-frame {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+  .fish-current-thumb-frame {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+  .fish-next-thumb {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px;
+  }
+  .fish-current-thumb {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px;
+  }
+  .fish-next-copy {
+    max-width: 48px;
+  }
+  .fish-current-copy {
+    max-width: 48px;
+  }
+  .fish-next-label {
+    height: 10px;
+    font-size: 8px;
+    line-height: 10px;
+  }
+  .fish-current-label {
+    height: 10px;
+    font-size: 8px;
+    line-height: 10px;
+  }
+  .fish-next-name {
+    height: 13px;
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .fish-current-value {
+    height: 13px;
+    font-size: 10px;
+    line-height: 13px;
+  }
+  .fish-next-level {
+    width: 32px;
+    height: 13px;
+    font-size: 7.5px;
+    line-height: 13px;
+  }
+  .fish-action-group {
+    gap: 6px;
+    width: 144px;
+    min-width: 144px;
+  }
+  .fish-pause-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 50px;
+    min-height: 50px;
+  }
+  .fish-restart-trigger {
+    width: 44px;
+    min-width: 44px;
+    height: 50px;
+    min-height: 50px;
+  }
+  .fish-gallery-button {
+    width: 44px;
+    min-width: 44px;
+    height: 50px;
+    min-height: 50px;
+  }
+}
+/* ---------- 闁告瑥绉归々顓烆嚗椤旂粯鍞夊ù婊勫釜缁辩増顦板Ο铏规憻闁煎疇娉涘▔顓犱沪閸涱剝鍘柕鍡曟祰缁绘盯宕欑紒妯峰亾娴ｇ鍋撴担鍝ョ箒闁告帒妫滈悜锕傚礉?---------- */
+.fish-effect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: 50%;
+  width: 136px;
+  height: 26px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateX(-50%);
+  animation: fish-effect-pop 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.fish-effect.is-combo {
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 6px 14px rgba(226, 110, 92, 0.3);
+}
+
+.fish-effect.is-drop {
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f4fcff 0%, #d8f2ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 5px 12px rgba(45, 90, 150, 0.18);
+}
+
+.fish-score-value {
+  animation: fish-score-pop 180ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+@keyframes fish-effect-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+@keyframes fish-score-pop {
+  from {
+    transform: scale(1.16);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fish-effect {
+    animation: none;
+  }
+  .fish-score-value {
+    animation: none;
+  }
+}
+/* ---------- 闂傚牄鍨哄姗€宕楅妷銉︾皻闁告柣鍔嶉弲銉╁Υ娴ｅ憡绂堥梺瀛樻綑婵晠寮崼娑掑亾娴ｈ鐓€閻熸瑱缍侀弨锝囨喆閹烘挾鍨奸柕鍡曠瀹撳嫰姊介埡鍌氱倒缂佲偓?---------- */
+.fish-gallery-sheet .fat-fish-gallery-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.fat-fish-gallery-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.fat-fish-gallery-item.is-last-first {
+  grid-column-start: 2;
+  grid-column-end: 3;
+}
+
+.fat-fish-gallery-item.is-last-second {
+  grid-column-start: 3;
+  grid-column-end: 4;
+}
+
+.fish-result-panel {
+  animation: fish-result-pop 240ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.fish-goal-panel {
+  animation: fish-goal-pop 280ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.fish-goal-spark {
+  animation: fish-spark-twinkle 1600ms ease-in-out infinite;
+}
+
+.fish-goal-spark-b {
+  animation-delay: 320ms;
+}
+
+.fish-result-record {
+  animation: fish-record-stamp 420ms cubic-bezier(0.22, 1.4, 0.36, 1) 140ms both;
+}
+
+.fish-gallery-overlay {
+  animation: fish-gallery-fade-in 180ms ease-out both;
+}
+
+.fish-gallery-overlay.is-closing {
+  animation: fish-gallery-fade-out 170ms ease-in both;
+}
+
+.fish-gallery-sheet {
+  animation: fish-gallery-sheet-in 260ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+}
+
+.fish-gallery-overlay.is-closing .fish-gallery-sheet {
+  animation: fish-gallery-sheet-out 170ms ease-in both;
+}
+
+.fish-gallery-button {
+  position: relative;
+}
+
+.fish-gallery-new {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 2px 5px rgba(226, 110, 92, 0.34);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  animation: fish-new-badge-pop 260ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+
+.fish-danger-hint {
+  position: absolute;
+  top: 66px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 22px;
+  border-radius: 999px;
+  color: #c2412d;
+  background: rgba(255, 241, 234, 0.96);
+  box-shadow: inset 0 0 0 1px rgba(226, 110, 92, 0.35), 0 4px 10px rgba(226, 110, 92, 0.16);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  animation: fish-danger-hint 1300ms ease-out both;
+}
+
+@keyframes fish-result-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes fish-goal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-44%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+@keyframes fish-spark-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes fish-record-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.7) rotate(-10deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.93) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes fish-gallery-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fish-gallery-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fish-gallery-sheet-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fish-gallery-sheet-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes fish-new-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes fish-danger-hint {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.92);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fish-result-panel {
+    animation: none;
+  }
+  .fish-goal-panel {
+    animation: none;
+  }
+  .fish-goal-spark {
+    animation: none;
+  }
+  .fish-result-record {
+    animation: none;
+  }
+  .fish-gallery-overlay {
+    animation: none;
+  }
+  .fish-gallery-sheet {
+    animation: none;
+  }
+  .fish-gallery-new {
+    animation: none;
+  }
+  .fish-danger-hint {
+    animation: none;
+  }
+  .fish-gallery-overlay.is-closing .fish-gallery-sheet {
+    animation: none;
+  }
+}
+/* ---------- Canvas 濠㈡儼绮剧憴锕傚箑?---------- */
+.fish-canvas-error {
+  background: rgba(255, 247, 234, 0.94);
+}
+
+.fish-canvas-error-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  width: 224px;
+  height: 168px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(255, 244, 225, 0.98) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(45, 90, 150, 0.14), 0 14px 30px rgba(15, 42, 78, 0.18);
+}
+
+.fish-canvas-error-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  height: 34px;
+  border-radius: 999px;
+  color: #2d5a96;
+  background: linear-gradient(180deg, #e9faff 0%, #bfeaff 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 3px 7px rgba(41, 82, 132, 0.14);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-canvas-error-title {
+  color: #173b67;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.fish-canvas-error-small {
+  color: rgba(23, 59, 103, 0.62);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* ---------- 闁绘壕鏅滅涵鍫曟⒒椤撶姴绠氬褏鍋涘閬嶆晬濮樺磭绠鹃梺澶告祰椤撴悂寮煬娴嬪亾娴ｇ绁梻鍕ㄦ櫅閳ь剚甯熼鎼佸籍闊祴鍋撴担鍙帡鏌ㄦ笟鈧ˉ婵嬪级鎺抽埀顑胯兌缁劎绮诲Δ浣逛粯濡ゅ倹锚椤曨喖袙?---------- */
+.fish-combo-meter {
+  position: absolute;
+  top: 38px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 104px;
+  height: 26px;
+  border-radius: 13px;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #ffb199 0%, #ff8a76 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 5px 12px rgba(226, 110, 92, 0.28);
+  animation: fish-combo-meter-pop 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.fish-combo-meter.is-hot {
+  background: linear-gradient(180deg, #ff9d7a 0%, #ff6f61 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 2px rgba(255, 209, 102, 0.35), 0 6px 14px rgba(226, 110, 92, 0.36);
+}
+
+.fish-combo-meter-text {
+  color: #fffaf0;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-combo-meter-track {
+  width: 78px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.fish-combo-meter-fill {
+  height: 4px;
+  border-radius: 999px;
+  background: #fff6d8;
+}
+
+.fish-danger-meter {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 88px;
+  height: 32px;
+  border-radius: 14px;
+  color: #c2412d;
+  background: rgba(255, 241, 234, 0.96);
+  box-shadow: inset 0 0 0 1px rgba(226, 110, 92, 0.38), 0 4px 10px rgba(226, 110, 92, 0.16);
+  animation: fish-danger-meter-in 200ms ease-out both;
+}
+
+.fish-danger-meter.is-critical {
+  background: #ffe6df;
+  box-shadow: inset 0 0 0 1.5px rgba(226, 80, 68, 0.78), 0 0 0 3px rgba(255, 120, 100, 0.22), 0 4px 12px rgba(226, 72, 58, 0.28);
+  animation: fish-danger-critical 240ms ease-in-out infinite alternate;
+}
+
+.fish-danger-meter-text {
+  color: #c2412d;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-danger-meter-track {
+  width: 72px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(226, 110, 92, 0.22);
+}
+
+.fish-danger-meter-fill {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8a76 0%, #e2503f 100%);
+}
+
+.fish-danger-meter.is-critical .fish-danger-meter-fill {
+  background: #e2503f;
+}
+
+.fish-unlock-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 154px;
+  height: 24px;
+  border-radius: 999px;
+  color: #7a5210;
+  background: linear-gradient(180deg, #fff7df 0%, #ffe7a0 100%);
+  box-shadow: inset 0 0 0 1px rgba(214, 154, 65, 0.38), 0 5px 12px rgba(180, 128, 35, 0.2);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateX(-50%);
+  animation: fish-unlock-toast 1900ms ease-out both;
+}
+
+.fish-result-panel {
+  height: 342px;
+}
+
+.fish-result-best {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 196px;
+  height: 20px;
+  border-radius: 999px;
+  color: #2d5a96;
+  background: rgba(111, 200, 230, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.12);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fish-result-best.is-record {
+  color: #7a5210;
+  background: linear-gradient(180deg, #ffe7a0 0%, #ffd166 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 2px 5px rgba(180, 128, 35, 0.16);
+}
+
+.fish-gallery-sheet .fat-fish-gallery {
+  position: relative;
+}
+
+.fat-fish-gallery-progress.is-complete {
+  color: #b07a2c;
+}
+
+.fat-fish-gallery-bar.is-complete {
+  box-shadow: 0 0 0 1px rgba(214, 154, 65, 0.35), 0 0 10px rgba(255, 209, 102, 0.45);
+}
+
+.fat-fish-gallery-bar.is-complete .fat-fish-gallery-bar-fill {
+  background: linear-gradient(90deg, #ffd166 0%, #ec9851 100%);
+}
+
+.fat-fish-gallery-detail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(23, 59, 103, 0.32);
+  border-radius: 24px;
+}
+
+.fat-fish-gallery-detail-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 12px;
+  width: 244px;
+  height: 108px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff3df 100%);
+  box-shadow: 0 0 0 1px rgba(45, 90, 150, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 12px 26px rgba(15, 42, 78, 0.24);
+  animation: fish-detail-pop 180ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.fat-fish-gallery-detail-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #d9f5ff 58%, #b5e7fb 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(45, 90, 150, 0.12);
+}
+
+.fat-fish-gallery-detail-image {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+.fat-fish-gallery-detail-lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #6d8dae;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.16);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+.fat-fish-gallery-detail-copy {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  width: 132px;
+}
+
+.fat-fish-gallery-detail-name {
+  color: #173b67;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.fat-fish-gallery-detail-meta {
+  color: #7891a8;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.fat-fish-gallery-detail-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 20px;
+  border-radius: 999px;
+  color: #fffaf0;
+  background: linear-gradient(180deg, #8fcff0 0%, #5fb2de 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fat-fish-gallery-detail-status.is-locked {
+  color: #7a5210;
+  background: linear-gradient(180deg, #fff1c9 0%, #ffd166 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.fat-fish-gallery-detail-close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #2d5a96;
+  background: linear-gradient(180deg, #f2fcff 0%, #d8f3ff 100%);
+  box-shadow: inset 0 0 0 1px rgba(45, 90, 150, 0.14);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@keyframes fish-combo-meter-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes fish-danger-meter-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes fish-danger-critical {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes fish-unlock-toast {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.94);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-3px) scale(0.98);
+  }
+}
+@keyframes fish-detail-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fish-combo-meter {
+    animation: none;
+  }
+  .fish-danger-meter {
+    animation: none;
+  }
+  .fish-danger-meter.is-critical {
+    animation: none;
+  }
+  .fish-unlock-toast {
+    animation: none;
+  }
+  .fat-fish-gallery-detail-card {
+    animation: none;
+  }
+}
+
+.fat-fish-gallery-detail-backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+}
+
+.fat-fish-gallery-detail-card {
+  z-index: 1;
+}
+
+/* Keep card overlays aligned on Lynx devices. */
+.fish-page,
+.fish-page * {
+  box-sizing: border-box;
+}
+
+.card-game-error,
+.card-game-restart-confirm,
+.card-gallery-overlay,
+.fat-fish-gallery-detail,
+.card-gallery-backdrop,
+.fat-fish-gallery-detail-backdrop {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.card-gallery-overlay,
+.fat-fish-gallery-detail {
+  width: 100%;
+  height: 100%;
+}
+
+.card-gallery-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+}
+
+.fat-fish-gallery-detail-card {
+  box-sizing: border-box;
+  width: 216px;
+  max-width: calc(100% - 20px);
+}
+
+/* ---------- 闁稿繈鍔嶅┃鈧柛銊ヮ儎缁斿浠﹁箛娑掑亾閸岀偛甯抽柨娑欑摬lex 缂侀箖娼ч幃婊呮暜閸愩劎婀伴柨娑樼灱閻擃厾浠﹁箛鏂跨樆濡ゅ倹锚鐎瑰磭绮垫径瀣Х闁衡偓閸撲胶绱氭慨妯侯嚟椤?---------- */
+.fish-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.fish-header {
+  flex: 0 0 auto;
+}
+
+.fish-play-shell {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.fish-stage {
+  flex: 1 1 0;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 375 / 571;
+}
+
+.fish-control-row {
+  flex: 0 0 auto;
+  width: 100%;
+}

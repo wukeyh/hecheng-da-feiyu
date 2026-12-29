@@ -27,7 +27,18 @@ export const DROP_WEIGHT_PHASES = [
 
 export const MAX_LEVEL = FISH_LEVELS.length - 1
 export const SETTLING_WINDOW_MS = 280
-export const COMBO_WINDOW_MS = 3000
+export const COMBO_WINDOW_MS = 2000
 export const DANGER_GRACE_MS = 1500
+
+export const comboMultiplierFor = (combo: number) => {
+  if (combo >= 31) return 8
+  if (combo >= 22) return 7
+  if (combo >= 16) return 6
+  if (combo >= 11) return 5
+  if (combo >= 7) return 4
+  if (combo >= 4) return 3
+  if (combo >= 2) return 2
+  return 1
+}
 
 export const clampFishLevel = (level: number) => Math.max(0, Math.min(MAX_LEVEL, level))
