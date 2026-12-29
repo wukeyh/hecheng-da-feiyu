@@ -114,6 +114,42 @@ export function useCanvas2D(options: Canvas2DOptions) {
     initCanvas()
   })
 
+  const refreshCanvasRect = useCallback(() => {
+    const taro = cardTaroRef.current
+    if (!taro || !canvasRef.current) return
+    const query = taro.createSelectorQuery()
+    query.select(`#${canvasId}`).boundingClientRect()
+    query.exec((res: any[]) => {
+      const rect = res?.[0]
+      if (!rect?.width || !rect?.height) return
+      canvasRectRef.current = {
+        left: rect.left || 0,
+        top: rect.top || 0,
+        width: rect.width,
+        height: rect.height,
+      }
+    })
+  }, [canvasId])
+
+  useEffect(() => {
+    if (!canvasReady) return undefined
+    const runtimeWindow = typeof window !== 'undefined' ? window : null
+    if (!runtimeWindow?.addEventListener) return undefined
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
+    const handleResize = () => {
+      if (refreshTimer) clearTimeout(refreshTimer)
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null
+        refreshCanvasRect()
+      }, 60)
+    }
+    runtimeWindow.addEventListener('resize', handleResize)
+    return () => {
+      runtimeWindow.removeEventListener('resize', handleResize)
+      if (refreshTimer) clearTimeout(refreshTimer)
+    }
+  }, [canvasReady, refreshCanvasRect])
+
   useEffect(() => {
     return () => {
       if (retryTimerRef.current) {
@@ -129,6 +165,7 @@ export function useCanvas2D(options: Canvas2DOptions) {
     canvasReady,
     canvasInitFailed,
     initCanvas,
+    refreshCanvasRect,
   }
 }
 

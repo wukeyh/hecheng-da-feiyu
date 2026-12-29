@@ -37,7 +37,8 @@ const InteractiveCanvas: any = Canvas
 
 const readHighScore = () => {
   try {
-    return Number((Taro as any).getStorageSync(HIGH_SCORE_KEY) || 0)
+    const value = Number((Taro as any).getStorageSync(HIGH_SCORE_KEY) || 0)
+    return Number.isFinite(value) && value >= 0 ? value : 0
   } catch {
     return 0
   }
@@ -45,7 +46,8 @@ const readHighScore = () => {
 
 const readUnlockedLevel = () => {
   try {
-    return Number((Taro as any).getStorageSync(UNLOCKED_LEVEL_KEY) || 0)
+    const value = Number((Taro as any).getStorageSync(UNLOCKED_LEVEL_KEY) || 0)
+    return Number.isFinite(value) && value >= 0 ? value : 0
   } catch {
     return 0
   }
@@ -88,7 +90,7 @@ export default function Index() {
   const spriteRef = useRef<any>(null)
   const backgroundRef = useRef<any>(null)
   const unlockedLevelRef = useRef(readUnlockedLevel())
-  const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed } = useCanvas2D({
+  const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed, refreshCanvasRect } = useCanvas2D({
     canvasId: CANVAS_ID,
     logicalWidth: LOGICAL_WIDTH,
     logicalHeight: LOGICAL_HEIGHT,
@@ -338,6 +340,7 @@ export default function Index() {
   useDidShow(() => {
     hiddenRef.current = false
     lastFrameRef.current = 0
+    refreshCanvasRect()
     loopRef.current?.()
   })
 

@@ -37,7 +37,8 @@ const formatDuration = (timeMs: number) => {
 
 const readStorageNumber = (key: string) => {
   try {
-    return Number((Taro as any).getStorageSync(key) || 0)
+    const value = Number((Taro as any).getStorageSync(key) || 0)
+    return Number.isFinite(value) && value >= 0 ? value : 0
   } catch {
     return 0
   }
@@ -70,7 +71,7 @@ export default function IndexPage() {
   const loopRef = useRef<(() => void) | null>(null)
   const spriteRef = useRef<any>(null)
   const backgroundRef = useRef<any>(null)
-  const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed } = useCanvas2D({
+  const { canvasRectRef, canvasRef, ctxRef, canvasReady, canvasInitFailed, refreshCanvasRect } = useCanvas2D({
     canvasId: CANVAS_ID,
     logicalWidth: LOGICAL_WIDTH,
     logicalHeight: LOGICAL_HEIGHT,
@@ -195,7 +196,7 @@ export default function IndexPage() {
   }, [])
 
   useDidHide(() => { hiddenRef.current = true; sfxRef.current?.pauseAll(); cancelScheduledFrame() })
-  useDidShow(() => { hiddenRef.current = false; lastFrameRef.current = 0; loopRef.current?.() })
+  useDidShow(() => { hiddenRef.current = false; lastFrameRef.current = 0; refreshCanvasRect(); loopRef.current?.() })
   useEffect(() => {
     const comboMult = comboMultiplierFor(ui.combo)
     if (comboMult > previousComboMultRef.current) {
