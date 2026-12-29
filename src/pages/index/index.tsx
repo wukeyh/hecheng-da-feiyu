@@ -438,6 +438,7 @@ export default function Index() {
 
       <View className="fish-play-shell">
       <View className="fish-stage">
+      <View className="fish-stage-viewport">
         <InteractiveCanvas
           id={CANVAS_ID}
           type="2d"
@@ -555,6 +556,7 @@ export default function Index() {
             </View>
           </View>
         ) : null}
+      </View>
       </View>
 
       <View className="fish-control-row">
