@@ -19,6 +19,8 @@ type PoolEntry = {
   lastPlayedAt: number
 }
 
+type RetryTimer = ReturnType<typeof setTimeout>
+
 const SFX_VOLUMES: Record<FatFishSfxName, number> = {
   drop: 0.36,
   merge: 0.4,
@@ -57,6 +59,7 @@ export class FatFishSfx {
   private taro: any = null
   private pools: Partial<Record<FatFishSfxName, PoolEntry[]>> = {}
   private lastPlayedAt: Partial<Record<FatFishSfxName, number>> = {}
+  private retryTimers: Partial<Record<FatFishSfxName, RetryTimer>> = {}
 
   attach(taro: any) {
     if (!taro || this.taro === taro) return
@@ -79,8 +82,11 @@ export class FatFishSfx {
         audio.src = FAT_FISH_SFX_URLS[name]
         audio.obeyMuteSwitch = false
         audio.volume = SFX_VOLUMES[name]
-        audio.onError?.(() => {})
-        pool.push({ audio, lastPlayedAt: 0 })
+        const entry: PoolEntry = { audio, lastPlayedAt: 0 }
+        audio.onError?.(() => {
+          entry.lastPlayedAt = 0
+        })
+        pool.push(entry)
       } catch {
         // 单个实例创建失败不影响其余实例
       }
@@ -99,20 +105,13 @@ export class FatFishSfx {
     this.lastPlayedAt[name] = now
 
     // 选最久未播放的实例，优先复用已空闲的实例
-    let entry = pool[0]
-    for (let i = 1; i < pool.length; i += 1) {
-      if (pool[i].lastPlayedAt < entry.lastPlayedAt) entry = pool[i]
+    const busyMs = SFX_BUSY_MS[name] || 260
+    const entry = pool.find((candidate) => candidate.lastPlayedAt === 0 || now - candidate.lastPlayedAt >= busyMs)
+    if (!entry) {
+      if (name === 'merge') this.scheduleRetry(name, options, pool, now, busyMs)
+      return
     }
-    const busy = entry.lastPlayedAt > 0 && now - entry.lastPlayedAt < (SFX_BUSY_MS[name] || 260)
     entry.lastPlayedAt = now
-
-    if (busy) {
-      try {
-        entry.audio.stop?.()
-      } catch {
-        // 停止旧片段失败时仍尝试播放
-      }
-    }
     try {
       entry.audio.playbackRate = clampRate(options.rate)
     } catch {
@@ -126,11 +125,22 @@ export class FatFishSfx {
     try {
       entry.audio.play()
     } catch {
-      // 音频能力不可用时静默降级，不影响玩法
+      entry.lastPlayedAt = 0
     }
   }
 
+  private scheduleRetry(name: FatFishSfxName, options: { rate?: number; volume?: number; throttleMs?: number }, pool: PoolEntry[], now: number, busyMs: number) {
+    if (this.retryTimers[name]) return
+    const oldest = pool.reduce((current, candidate) => candidate.lastPlayedAt < current.lastPlayedAt ? candidate : current, pool[0])
+    const delay = Math.max(30, busyMs - Math.max(0, now - oldest.lastPlayedAt))
+    this.retryTimers[name] = setTimeout(() => {
+      this.retryTimers[name] = undefined
+      this.play(name, { ...options, throttleMs: 0 })
+    }, delay)
+  }
+
   pauseAll() {
+    this.clearRetryTimers()
     ;(Object.keys(this.pools) as FatFishSfxName[]).forEach((name) => {
       const pool = this.pools[name] || []
       pool.forEach((entry) => {
@@ -147,6 +157,7 @@ export class FatFishSfx {
   }
 
   private destroyContexts() {
+    this.clearRetryTimers()
     ;(Object.keys(this.pools) as FatFishSfxName[]).forEach((name) => {
       const pool = this.pools[name] || []
       pool.forEach((entry) => {
@@ -160,6 +171,14 @@ export class FatFishSfx {
     })
     this.pools = {}
     this.lastPlayedAt = {}
+  }
+
+  private clearRetryTimers() {
+    ;(Object.keys(this.retryTimers) as FatFishSfxName[]).forEach((name) => {
+      const timer = this.retryTimers[name]
+      if (timer) clearTimeout(timer)
+    })
+    this.retryTimers = {}
   }
 
   destroy() {
