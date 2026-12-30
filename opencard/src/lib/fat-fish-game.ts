@@ -181,13 +181,14 @@ export const setAim = (game: GameModel, x: number) => {
 
 export const dropCurrentFish = (game: GameModel) => {
   if (!canDrop(game)) return false
+  const wasFirstDrop = game.totalDrops === 0
+  if (wasFirstDrop) game.timeMs = 0
   const level = game.currentLevel
   const radius = fishVisualRadius(level)
   const dropX = clamp(game.aimX, TANK.left + radius, TANK.right - radius)
   game.fish.push({ id: nextFishId++, level, x: dropX, y: TANK.top + radius + 5, vx: 0, vy: 20, rotation: 0, spawnedAt: game.timeMs })
   game.status = 'playing'
   game.settlingMs = SETTLING_WINDOW_MS
-  const wasFirstDrop = game.totalDrops === 0
   const previousDropAt = game.lastDropAt
   game.totalDrops += 1
   game.lastDropAt = game.timeMs
@@ -450,7 +451,7 @@ const drawFish = (ctx: CanvasRenderingContext2D, fish: Fish, alpha = 1, sprite: 
   ctx.restore()
 }
 
-const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
+const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel, textScale = 1) => {
   if (game.mergeFlashMs <= 0) return
   const duration = game.mergeLevel === MAX_LEVEL ? 1150 : 620
   const progress = Math.min(1, 1 - game.mergeFlashMs / duration)
@@ -522,12 +523,12 @@ const drawMergeEffect = (ctx: CanvasRenderingContext2D, game: GameModel) => {
   if (game.mergeGain > 0) {
     ctx.save()
     ctx.globalAlpha = Math.min(1, 1.15 - progress)
-    ctx.font = '800 16px sans-serif'
+    ctx.font = `800 ${Math.round(16 * textScale)}px sans-serif`
     ctx.textAlign = 'center'
     const gainText = `+${game.mergeGain}`
     const gainX = game.mergeX
-    const gainY = game.mergeY - radius * 0.35 - 14 - progress * 30
-    ctx.lineWidth = 4
+    const gainY = game.mergeY - radius * 0.35 - 14 * textScale - progress * 30 * textScale
+    ctx.lineWidth = 4 * textScale
     ctx.strokeStyle = 'rgba(255,255,255,0.92)'
     ctx.strokeText(gainText, gainX, gainY)
     ctx.fillStyle = isMax ? '#E59A2F' : '#EC9851'
@@ -621,7 +622,7 @@ const drawShowcaseFish = (ctx: CanvasRenderingContext2D, sprite: any) => {
   showcaseFish.forEach((fish) => drawFish(ctx, fish, 0.98, sprite))
 }
 
-export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null, background: any = null) => {
+export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite: any = null, background: any = null, textScale = 1) => {
   ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
   drawBackground(ctx, game, background)
   roundRect(ctx, TANK.left, TANK.top, TANK.right - TANK.left, TANK.bottom - TANK.top, 26)
@@ -694,21 +695,22 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.lineTo(TANK.right, DANGER_LINE)
   ctx.stroke()
   ctx.setLineDash([])
-  ctx.font = '700 9.5px sans-serif'
+  // 画布在矮槽高下会按正方形容器等比缩小，标签按 textScale 反向补偿，保持屏幕上的可读字号。
+  ctx.font = `800 ${Math.round(11 * textScale)}px sans-serif`
   const dangerLabel = '危险线'
   const dangerLabelWidth = ctx.measureText(dangerLabel).width
   const pillX = TANK.left + 10
-  const pillY = DANGER_LINE - 21
-  const pillWidth = dangerLabelWidth + 14
-  const pillHeight = 15
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 7.5)
+  const pillHeight = 22 * textScale
+  const pillY = DANGER_LINE - 6 * textScale - pillHeight
+  const pillWidth = dangerLabelWidth + 14 * textScale
+  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 10 * textScale)
   ctx.fillStyle = game.dangerMs > 0 ? 'rgba(255,236,235,0.95)' : 'rgba(255,251,244,0.94)'
   ctx.fill()
   ctx.strokeStyle = game.dangerMs > 0 ? 'rgba(255,90,95,0.45)' : 'rgba(47,79,145,0.16)'
-  ctx.lineWidth = 1
+  ctx.lineWidth = textScale
   ctx.stroke()
   ctx.fillStyle = game.dangerMs > 0 ? '#FF5A5F' : '#2F4F91'
-  ctx.fillText(dangerLabel, pillX + 7, pillY + 10.6)
+  ctx.fillText(dangerLabel, pillX + 7 * textScale, pillY + pillHeight * 0.72)
 
   // 水底：后层浪、前层浪、石子与气泡都放在鱼下层
   ctx.fillStyle = 'rgba(148,228,242,0.2)'
@@ -785,7 +787,7 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
     ctx.stroke()
     ctx.setLineDash([])
   }
-  drawMergeEffect(ctx, game)
+  drawMergeEffect(ctx, game, textScale)
   // 水箱玻璃反光：顶部天光 + 斜向高光带（画在 Canvas 内，避免覆盖层拦截点击）
   const glassGlow = ctx.createLinearGradient(0, TANK.top, 0, TANK.top + 150)
   glassGlow.addColorStop(0, 'rgba(255,255,255,0.24)')

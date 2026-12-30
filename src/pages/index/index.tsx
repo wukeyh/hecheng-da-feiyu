@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { CustomNavSpace } from '@/components/custom-nav-space'
 import { FatFishGallery } from '@/components/fat-fish-gallery'
 import { FAT_FISH_LEVEL_URLS, FAT_FISH_PLAYFIELD_BG_URL } from '@/lib/fat-fish-assets'
+import restartIconSrc from '@/assets/fat-fish/card-restart-icon.png'
+import restartIconLightSrc from '@/assets/fat-fish/card-restart-icon-light.png'
 import { COMBO_WINDOW_MS, DANGER_GRACE_MS, comboMultiplierFor } from '@/lib/fat-fish-config'
 import { FatFishSfx } from '@/lib/fat-fish-sfx'
 
@@ -64,6 +66,7 @@ export default function Index() {
   const [highScore, setHighScore] = useState(readHighScore)
   const [unlockedLevel, setUnlockedLevel] = useState(readUnlockedLevel)
   const [galleryOpen, setGalleryOpen] = useState(false)
+  const galleryOpenRef = useRef(false)
   const [galleryClosing, setGalleryClosing] = useState(false)
   const [galleryNewUnlock, setGalleryNewUnlock] = useState(false)
   const [unlockToast, setUnlockToast] = useState('')
@@ -71,6 +74,7 @@ export default function Index() {
   const galleryPausedRef = useRef(false)
   const unlockToastTimerRef = useRef<any>(null)
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false)
+  const restartConfirmOpenRef = useRef(false)
   const gameRef = useRef<GameModel>(createGame(readHighScore()))
   const startHighScoreRef = useRef(readHighScore())
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(gameRef.current))
@@ -137,17 +141,17 @@ export default function Index() {
   }, [canvasRectRef, ctxRef])
 
   const handleTouchStart = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+    if (restartConfirmOpenRef.current || galleryOpenRef.current || gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
     updateAimFromEvent(event)
   }, [updateAimFromEvent])
 
   const handleTouchMove = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+    if (restartConfirmOpenRef.current || galleryOpenRef.current || gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
     updateAimFromEvent(event)
   }, [updateAimFromEvent])
 
   const handleTouchEnd = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+    if (restartConfirmOpenRef.current || galleryOpenRef.current || gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
     updateAimFromEvent(event)
     if (dropCurrentFish(gameRef.current)) {
       lastTouchDropRef.current = Date.now()
@@ -157,7 +161,7 @@ export default function Index() {
   }, [refreshUi, updateAimFromEvent])
 
   const handleMouseClick = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
+    if (restartConfirmOpenRef.current || galleryOpenRef.current || gameRef.current.status === 'gameover' || gameRef.current.status === 'paused') return
     if (Date.now() - lastTouchDropRef.current < 350) return
     updateAimFromEvent(event)
     if (dropCurrentFish(gameRef.current)) {
@@ -167,11 +171,11 @@ export default function Index() {
   }, [refreshUi, updateAimFromEvent])
 
   const handleGoalContinue = useCallback(() => {
-    if (continueAfterGoal(gameRef.current)) refreshUi()
+    if (!restartConfirmOpenRef.current && continueAfterGoal(gameRef.current)) refreshUi()
   }, [refreshUi])
 
   const handleGoalFinish = useCallback(() => {
-    if (finishGame(gameRef.current)) refreshUi()
+    if (!restartConfirmOpenRef.current && finishGame(gameRef.current)) refreshUi()
   }, [refreshUi])
 
   const triggerHaptic = useCallback((type: 'light' | 'medium' | 'heavy' = 'light') => {
@@ -244,8 +248,13 @@ export default function Index() {
     }
     previousStatusRef.current = ui.status
   }, [triggerHaptic, ui.combo, ui.gameOverReason, ui.goalPromptVisible, ui.merges, ui.status, ui.totalDrops])
-  const restart = useCallback(() => {
+  const cancelRestart = useCallback(() => {
+    restartConfirmOpenRef.current = false
     setRestartConfirmOpen(false)
+  }, [])
+
+  const restart = useCallback(() => {
+    cancelRestart()
     if (galleryCloseTimerRef.current) {
       clearTimeout(galleryCloseTimerRef.current)
       galleryCloseTimerRef.current = null
@@ -266,14 +275,24 @@ export default function Index() {
     sfxRef.current?.pauseAll()
     refreshUi()
     if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
-  }, [ctxRef, highScore, refreshUi])
+  }, [cancelRestart, ctxRef, highScore, refreshUi])
 
   const requestRestart = useCallback(() => {
-    if ((gameRef.current.status === 'playing' || gameRef.current.status === 'paused') && gameRef.current.totalDrops > 0) setRestartConfirmOpen(true)
-  }, [])
+    const game = gameRef.current
+    if (restartConfirmOpenRef.current || galleryOpen || game.totalDrops === 0) return
+    if (game.status !== 'playing' && game.status !== 'paused') return
 
-  const cancelRestart = useCallback(() => setRestartConfirmOpen(false), [])
+    restartConfirmOpenRef.current = true
+    setRestartConfirmOpen(true)
+    refreshUi()
+    mergeSfxTimersRef.current.forEach((timer) => clearTimeout(timer))
+    mergeSfxTimersRef.current = []
+    sfxRef.current?.pauseAll()
+  }, [galleryOpen, refreshUi])
+
   const openGallery = useCallback(() => {
+    if (restartConfirmOpenRef.current) return
+    galleryOpenRef.current = true
     if (galleryCloseTimerRef.current) {
       clearTimeout(galleryCloseTimerRef.current)
       galleryCloseTimerRef.current = null
@@ -292,6 +311,7 @@ export default function Index() {
     setGalleryClosing(true)
     galleryCloseTimerRef.current = setTimeout(() => {
       galleryCloseTimerRef.current = null
+      galleryOpenRef.current = false
       setGalleryOpen(false)
       setGalleryClosing(false)
       if (galleryPausedRef.current && gameRef.current.status === 'paused' && !gameRef.current.goalPromptVisible) {
@@ -302,7 +322,7 @@ export default function Index() {
     }, 180)
   }, [galleryClosing, galleryOpen, refreshUi])
   const handlePause = useCallback(() => {
-    if (gameRef.current.goalPromptVisible || gameRef.current.status === 'gameover') return
+    if (restartConfirmOpenRef.current || gameRef.current.goalPromptVisible || gameRef.current.status === 'gameover') return
     if (gameRef.current.status === 'playing') gameRef.current.effectUntil = 0
     if (togglePause(gameRef.current)) refreshUi()
   }, [refreshUi])
@@ -318,6 +338,7 @@ export default function Index() {
     const runtimeWindow = typeof window !== 'undefined' ? window : null
     if (!runtimeWindow?.addEventListener) return undefined
     const handleKeyDown = (event: any) => {
+      if (restartConfirmOpenRef.current || galleryOpenRef.current) return
       if (event?.key === ' ' || event?.key === 'Enter') {
         event.preventDefault?.()
         handleMouseClick(event)
@@ -384,6 +405,10 @@ export default function Index() {
       const previous = lastFrameRef.current || timestamp
       const delta = Math.min(32, timestamp - previous || 16)
       lastFrameRef.current = timestamp
+      if (restartConfirmOpenRef.current) {
+        scheduleNextFrame(loop)
+        return
+      }
       updateGame(gameRef.current, delta)
       const activeGame = gameRef.current
       if (activeGame.merges > lastSfxMergeRef.current) {
@@ -457,16 +482,16 @@ export default function Index() {
           <View className="fish-pause-veil" onClick={handlePause}>
             <View className="fish-pause-card">
               <View className="fish-pause-card-icon"><Text>Ⅱ</Text></View>
-              <Text className="fish-pause-card-title">已暂停 ( ˘ω˘ )</Text>
+              <Text className="fish-pause-card-title">已暂停</Text>
               <Text className="fish-pause-card-detail">轻触屏幕或点「继续」回到游戏</Text>
             </View>
           </View>
         ) : null}
         {ui.status === 'ready' && ui.totalDrops === 0 && !canvasInitFailed ? (
           <View className="fish-start-hint">
-            <View className="fish-start-hint-badge"><Text>↔</Text></View>
+            <View className="fish-start-hint-badge"><Text>投</Text></View>
             <View className="fish-start-hint-copy">
-              <Text className="fish-start-hint-title">✧ 准备投放 ✧</Text>
+              <Text className="fish-start-hint-title">准备投放</Text>
               <Text className="fish-start-hint-detail">点击落点 · 立即投放</Text>
             </View>
           </View>
@@ -482,7 +507,7 @@ export default function Index() {
         ) : null}
         {ui.status === 'playing' && ui.inDanger ? (
           <View className={`fish-danger-meter${dangerCritical ? ' is-critical' : ''}`}>
-            <Text className="fish-danger-meter-text">{'危险！(>_<)'}</Text>
+            <Text className="fish-danger-meter-text">危险！</Text>
             <View className="fish-danger-meter-track">
               <View className="fish-danger-meter-fill" style={{ width: `${dangerLeftPct}%` }} />
             </View>
@@ -512,7 +537,7 @@ export default function Index() {
         {canvasInitFailed ? (
           <View className="fish-canvas-error">
             <View className="fish-canvas-error-card">
-              <View className="fish-canvas-error-badge"><Text>(・_・;)</Text></View>
+              <View className="fish-canvas-error-badge"><Text>!</Text></View>
               <Text className="fish-canvas-error-title">成长场暂时没有准备好</Text>
               <Text className="fish-canvas-error-small">请重新进入这张卡片再试一次</Text>
             </View>
@@ -524,7 +549,7 @@ export default function Index() {
               <View className="fish-result-badge"><Text>本局结算</Text></View>
               {isNewRecord ? <View className="fish-result-record"><Text>新纪录</Text></View> : null}
             </View>
-            <Text className="fish-result-overline">{isNewRecord ? '太棒啦 (≧▽≦)' : '本局结束 (・ω・)'}</Text>
+            <Text className="fish-result-overline">{isNewRecord ? '太棒啦' : '本局结束'}</Text>
             <Text className="fish-result-title">{resultReason}</Text>
             <View className="fish-result-score-wrap">
               <Text className="fish-result-score">{ui.score}</Text>
@@ -553,7 +578,7 @@ export default function Index() {
             <View className="fish-result-actions">
               <View className="fish-result-gallery" onClick={openGallery}><Text>图鉴</Text></View>
               <View className="fish-result-restart" onClick={restart}>
-                <Text className="fish-result-restart-icon">↻</Text>
+                <Image className="fish-result-restart-icon" src={restartIconLightSrc} mode="aspectFit" />
                 <Text>再来一局</Text>
               </View>
             </View>
@@ -594,7 +619,7 @@ export default function Index() {
           ) : null}
           {ui.totalDrops > 0 && (ui.status === 'playing' || ui.status === 'paused') ? (
             <View className="fish-restart-trigger" onClick={requestRestart}>
-              <Text className="fish-restart-trigger-icon">↻</Text>
+              <Image className="fish-restart-trigger-icon" src={restartIconSrc} mode="aspectFit" />
               <Text>重开</Text>
             </View>
           ) : null}
@@ -615,7 +640,9 @@ export default function Index() {
             <View className="fish-restart-confirm-hero">
               <View className="fish-restart-confirm-avatar">
                 <Image className="fish-restart-confirm-avatar-img" src={FAT_FISH_LEVEL_URLS[0]} mode="aspectFit" />
-                <View className="fish-restart-confirm-avatar-badge"><Text>↻</Text></View>
+                <View className="fish-restart-confirm-avatar-badge">
+                  <Image className="fish-restart-confirm-avatar-badge-icon" src={restartIconLightSrc} mode="aspectFit" />
+                </View>
               </View>
             </View>
             <View className="fish-restart-confirm-space-a" />
@@ -636,14 +663,14 @@ export default function Index() {
               <View className="fish-restart-confirm-record-divider" />
               <View className="fish-restart-confirm-record-cell">
                 <Text className="fish-restart-confirm-record-label">最高 Combo</Text>
-                <Text className="fish-restart-confirm-record-value">{ui.maxCombo > 0 ? `×${ui.maxCombo}` : '—'}</Text>
+                <Text className="fish-restart-confirm-record-value">{ui.maxCombo > 0 ? `×${ui.maxCombo}` : '0'}</Text>
               </View>
             </View>
             <View className="fish-restart-confirm-space-e" />
             <View className="fish-restart-confirm-actions">
               <View className="fish-restart-confirm-cancel" onClick={cancelRestart}><Text>继续游戏</Text></View>
               <View className="fish-restart-confirm-submit" onClick={restart}>
-                <Text className="fish-restart-confirm-submit-icon">↻</Text>
+                <Image className="fish-restart-confirm-submit-icon" src={restartIconLightSrc} mode="aspectFit" />
                 <Text>重开本局</Text>
               </View>
             </View>

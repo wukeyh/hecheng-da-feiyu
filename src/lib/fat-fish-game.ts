@@ -209,6 +209,8 @@ export const setAim = (game: GameModel, x: number) => {
 
 export const dropCurrentFish = (game: GameModel) => {
   if (!canDrop(game)) return false
+  const wasFirstDrop = game.totalDrops === 0
+  if (wasFirstDrop) game.timeMs = 0
   const level = game.currentLevel
   const radius = fishVisualRadius(level)
   const tank = tankForHeight(game.viewportHeight)
@@ -216,7 +218,6 @@ export const dropCurrentFish = (game: GameModel) => {
   game.fish.push({ id: nextFishId++, level, x: dropX, y: tank.top + radius + 5, vx: 0, vy: 20, rotation: 0, spawnedAt: game.timeMs })
   game.status = 'playing'
   game.settlingMs = SETTLING_WINDOW_MS
-  const wasFirstDrop = game.totalDrops === 0
   const previousDropAt = game.lastDropAt
   game.totalDrops += 1
   game.lastDropAt = game.timeMs
@@ -728,21 +729,21 @@ export const drawGame = (ctx: CanvasRenderingContext2D, game: GameModel, sprite:
   ctx.lineTo(tank.right, dangerLine)
   ctx.stroke()
   ctx.setLineDash([])
-  ctx.font = '700 9.5px sans-serif'
+  ctx.font = '800 11px sans-serif'
   const dangerLabel = '危险线'
   const dangerLabelWidth = ctx.measureText(dangerLabel).width
   const pillX = tank.left + 10
-  const pillY = dangerLine - 21
+  const pillHeight = 22
+  const pillY = dangerLine - 6 - pillHeight
   const pillWidth = dangerLabelWidth + 14
-  const pillHeight = 15
-  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 7.5)
+  roundRect(ctx, pillX, pillY, pillWidth, pillHeight, 10)
   ctx.fillStyle = game.dangerMs > 0 ? 'rgba(255,236,235,0.95)' : 'rgba(255,251,244,0.94)'
   ctx.fill()
   ctx.strokeStyle = game.dangerMs > 0 ? 'rgba(255,90,95,0.45)' : 'rgba(47,79,145,0.16)'
   ctx.lineWidth = 1
   ctx.stroke()
   ctx.fillStyle = game.dangerMs > 0 ? '#FF5A5F' : '#2F4F91'
-  ctx.fillText(dangerLabel, pillX + 7, pillY + 10.6)
+  ctx.fillText(dangerLabel, pillX + 7, pillY + pillHeight * 0.72)
 
   // 水底：后层浪、前层浪、石子与气泡都放在鱼下层
   ctx.fillStyle = 'rgba(148,228,242,0.2)'

@@ -1,11 +1,15 @@
 import Taro, { useCardTaro, useDidHide, useDidShow } from '@tarojs/taro'
 import { Canvas, Image, Text, View } from '@tarojs/components'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toCanvasPoint, useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
+import { navigateToMiniProgram } from '@open-dy/vibecoding-sdk-opencard/interest-card/runtime/opencard'
+import { useCanvas2D, useFrameScheduler } from '../../lib/canvas-game'
 import { FAT_FISH_LEVEL_URLS, FAT_FISH_PLAYFIELD_BG_URL } from '../../lib/fat-fish-assets'
 import { COMBO_WINDOW_MS, DANGER_GRACE_MS, comboMultiplierFor } from '../../lib/fat-fish-config'
 import { FatFishGallery } from '../../components/fat-fish-gallery'
 import { FatFishSfx } from '../../lib/fat-fish-sfx'
+import fullscreenIconSrc from '../../assets/fat-fish/card-fullscreen-expand.png'
+import restartIconSrc from '../../assets/fat-fish/card-restart-icon.png'
+import restartIconLightSrc from '../../assets/fat-fish/card-restart-icon-light.png'
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
@@ -35,32 +39,48 @@ const formatDuration = (timeMs: number) => {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
 
-const readStorageNumber = (key: string) => {
+type CardTaro = Taro.openCard.InstanceTaro
+
+const syncRecord = (taro: CardTaro | null, key: string, value: number, max = Number.MAX_SAFE_INTEGER) => {
+  if (!taro) return { previous: 0, current: value }
+
+  let previous = 0
   try {
-    const value = Number((Taro as any).getStorageSync(key) || 0)
-    return Number.isFinite(value) && value >= 0 ? value : 0
+    const stored = taro.getStorageSync(key)
+    const parsed = typeof stored === 'number' || typeof stored === 'string' ? Number(stored) : NaN
+    if (Number.isSafeInteger(parsed) && parsed >= 0 && parsed <= max) previous = parsed
   } catch {
-    return 0
+    // The host can throw when a record has not been created yet.
   }
+
+  if (value > previous) {
+    try {
+      taro.setStorageSync(key, value)
+    } catch (error) {
+      console.warn('保存卡面游戏记录失败', key, error)
+    }
+  }
+  return { previous, current: Math.max(previous, value) }
 }
 
 export default function IndexPage() {
-  const cardTaroRef = useRef<any>(null)
+  const cardTaroRef = useRef<CardTaro | null>(null)
   const sfxRef = useRef<FatFishSfx | null>(null)
-  const [highScore, setHighScore] = useState(() => readStorageNumber(HIGH_SCORE_KEY))
-  const highScoreRef = useRef(readStorageNumber(HIGH_SCORE_KEY))
-  const [unlockedLevel, setUnlockedLevel] = useState(() => readStorageNumber(UNLOCKED_LEVEL_KEY))
-  const unlockedLevelRef = useRef(readStorageNumber(UNLOCKED_LEVEL_KEY))
+  const [highScore, setHighScore] = useState(0)
+  const highScoreRef = useRef(0)
+  const [unlockedLevel, setUnlockedLevel] = useState(0)
+  const unlockedLevelRef = useRef(0)
   const [galleryOpen, setGalleryOpen] = useState(false)
   const [galleryNewUnlock, setGalleryNewUnlock] = useState(false)
   const [unlockToast, setUnlockToast] = useState('')
   const unlockToastTimerRef = useRef<any>(null)
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false)
+  const restartConfirmOpenRef = useRef(false)
   const gameRef = useRef<GameModel>(createGame())
   const [ui, setUi] = useState<GameSnapshot>(() => snapshotGame(gameRef.current))
   const galleryPausedRef = useRef(false)
   const mergeSfxTimersRef = useRef<ReturnType<typeof setTimeout>[]>([])
-  const startHighScoreRef = useRef(readStorageNumber(HIGH_SCORE_KEY))
+  const startHighScoreRef = useRef(0)
   const lastFrameRef = useRef(0)
   const lastUiRef = useRef(0)
   const lastSfxMergeRef = useRef(0)
@@ -80,12 +100,27 @@ export default function IndexPage() {
 
   useCardTaro((taro) => {
     cardTaroRef.current = taro
+    const best = syncRecord(taro, HIGH_SCORE_KEY, highScoreRef.current)
+    if (gameRef.current.totalDrops === 0 || best.previous > highScoreRef.current) {
+      startHighScoreRef.current = Math.max(startHighScoreRef.current, best.previous)
+    }
+    if (best.current > highScoreRef.current) {
+      highScoreRef.current = best.current
+      setHighScore(best.current)
+    }
+    const level = syncRecord(taro, UNLOCKED_LEVEL_KEY, unlockedLevelRef.current, MAX_LEVEL)
+    if (level.current > unlockedLevelRef.current) {
+      unlockedLevelRef.current = level.current
+      setUnlockedLevel(level.current)
+    }
+
     const sfx = new FatFishSfx()
     sfx.attach(taro)
     sfxRef.current = sfx
     return () => {
       sfx.destroy()
       if (sfxRef.current === sfx) sfxRef.current = null
+      if (cardTaroRef.current === taro) cardTaroRef.current = null
     }
   })
 
@@ -93,13 +128,16 @@ export default function IndexPage() {
     const game = gameRef.current
     setUi(snapshotGame(game))
     if (game.score > highScoreRef.current) {
-      highScoreRef.current = game.score
-      setHighScore(game.score)
-      try { (Taro as any).setStorageSync(HIGH_SCORE_KEY, game.score) } catch { /* keep the current run playable */ }
+      const best = syncRecord(cardTaroRef.current, HIGH_SCORE_KEY, game.score)
+      if (best.previous > highScoreRef.current) startHighScoreRef.current = best.previous
+      highScoreRef.current = best.current
+      setHighScore(best.current)
     }
     if (game.maxLevel > unlockedLevelRef.current) {
-      unlockedLevelRef.current = game.maxLevel
-      setUnlockedLevel(game.maxLevel)
+      const level = syncRecord(cardTaroRef.current, UNLOCKED_LEVEL_KEY, game.maxLevel, MAX_LEVEL)
+      unlockedLevelRef.current = level.current
+      setUnlockedLevel(level.current)
+      if (game.maxLevel <= level.previous) return
       setGalleryNewUnlock(true)
       setUnlockToast(fishName(game.maxLevel))
       sfxRef.current?.play('unlock', { throttleMs: 200 })
@@ -108,18 +146,43 @@ export default function IndexPage() {
         unlockToastTimerRef.current = null
         setUnlockToast('')
       }, 1700)
-      try { (Taro as any).setStorageSync(UNLOCKED_LEVEL_KEY, game.maxLevel) } catch { /* keep the current run playable */ }
     }
   }, [])
 
+  // 卡位高度会随宿主变化（侧边栏约 300、Feed/个人页 436）：画布用居中正方形承载
+  // 360×360 逻辑画面，两侧留出同色底，避免矮槽高下被纵向拉伸变形。
+  const paintGame = useCallback(() => {
+    const ctx = ctxRef.current
+    if (!ctx) return
+    const rect = canvasRectRef.current
+    const width = rect.width > 0 ? rect.width : LOGICAL_WIDTH
+    const height = rect.height > 0 ? rect.height : LOGICAL_HEIGHT
+    const side = Math.max(1, Math.min(width, height))
+    const scaleX = side / width
+    const scaleY = side / height
+    const offsetX = (LOGICAL_WIDTH - LOGICAL_WIDTH * scaleX) / 2
+    const offsetY = (LOGICAL_HEIGHT - LOGICAL_HEIGHT * scaleY) / 2
+    ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT)
+    ctx.save()
+    ctx.translate(offsetX, offsetY)
+    ctx.scale(scaleX, scaleY)
+    drawGame(ctx, gameRef.current, spriteRef.current, backgroundRef.current, LOGICAL_WIDTH / side)
+    ctx.restore()
+  }, [])
+
   const handleCanvasClick = useCallback((event: any) => {
-    if (gameRef.current.status === 'gameover') return
+    if (restartConfirmOpenRef.current || gameRef.current.status === 'gameover') return
     const rawX = event?.detail?.x ?? event?.x ?? event?.clientX
     const rect = canvasRectRef.current
-    const clientX = typeof rawX === 'number' ? rawX : rect.left + rect.width / 2
-    const x = clientX <= LOGICAL_WIDTH && rect.left === 0
-      ? clientX
-      : toCanvasPoint({ clientX, clientY: rect.top + rect.height / 2 }, rect, LOGICAL_WIDTH, LOGICAL_HEIGHT).x
+    const width = rect.width > 0 ? rect.width : LOGICAL_WIDTH
+    const height = rect.height > 0 ? rect.height : LOGICAL_HEIGHT
+    const side = Math.max(1, Math.min(width, height))
+    const offsetX = (width - side) / 2
+    const localX = typeof rawX === 'number'
+      ? (rect.left === 0 ? rawX : rawX - rect.left)
+      : width / 2
+    const logicalX = ((localX - offsetX) / side) * LOGICAL_WIDTH
+    const x = Math.min(LOGICAL_WIDTH - 1, Math.max(0, logicalX))
     setAim(gameRef.current, x)
     if (dropCurrentFish(gameRef.current)) {
       sfxRef.current?.play('drop', { rate: 0.94 + Math.random() * 0.12, throttleMs: 150 })
@@ -127,29 +190,56 @@ export default function IndexPage() {
     }
   }, [canvasRectRef, refreshUi])
 
-  const restart = useCallback(() => {
-    setRestartConfirmOpen(false)
-    galleryPausedRef.current = false
+  const clearMergeSfxTimers = useCallback(() => {
     mergeSfxTimersRef.current.forEach((timer) => clearTimeout(timer))
     mergeSfxTimersRef.current = []
+  }, [])
+
+  const cancelRestart = useCallback(() => {
+    restartConfirmOpenRef.current = false
+    setRestartConfirmOpen(false)
+    lastFrameRef.current = 0
+  }, [])
+
+  const restart = useCallback(() => {
+    cancelRestart()
+    galleryPausedRef.current = false
+    clearMergeSfxTimers()
     startHighScoreRef.current = highScoreRef.current
     gameRef.current = createGame(highScoreRef.current)
-    lastFrameRef.current = 0
     lastSfxMergeRef.current = 0
     previousComboMultRef.current = 1
     previousGoalPromptRef.current = false
     previousStatusRef.current = 'ready'
     sfxRef.current?.pauseAll()
     refreshUi()
-    if (ctxRef.current) drawGame(ctxRef.current, gameRef.current, spriteRef.current, backgroundRef.current)
-  }, [ctxRef, refreshUi])
+    paintGame()
+  }, [cancelRestart, clearMergeSfxTimers, ctxRef, paintGame, refreshUi])
 
   const requestRestart = useCallback(() => {
-    if (gameRef.current.status === 'playing' && gameRef.current.totalDrops > 0) setRestartConfirmOpen(true)
+    const game = gameRef.current
+    if (restartConfirmOpenRef.current || game.status !== 'playing' || game.totalDrops === 0) return
+    restartConfirmOpenRef.current = true
+    setRestartConfirmOpen(true)
+    clearMergeSfxTimers()
+    sfxRef.current?.pauseAll()
+    refreshUi()
+  }, [clearMergeSfxTimers, refreshUi])
+
+  const openLandingPage = useCallback(() => {
+    const cardTaro = cardTaroRef.current
+    if (restartConfirmOpenRef.current || !cardTaro) return
+    try {
+      Promise.resolve(navigateToMiniProgram(cardTaro, { path: 'pages/index/index' }))
+        .then((result) => { console.log('navigateToMiniProgram success', result) })
+        .catch((error) => { console.error('navigateToMiniProgram fail', error) })
+    } catch (error) {
+      console.error('navigateToMiniProgram fail', error)
+    }
   }, [])
 
-  const cancelRestart = useCallback(() => setRestartConfirmOpen(false), [])
   const openGallery = useCallback(() => {
+    if (restartConfirmOpenRef.current) return
     if (gameRef.current.status === 'playing') {
       gameRef.current.status = 'paused'
       galleryPausedRef.current = true
@@ -214,16 +304,16 @@ export default function IndexPage() {
   }, [ui.combo, ui.gameOverReason, ui.goalPromptVisible, ui.status])
   useEffect(() => () => {
     if (unlockToastTimerRef.current) clearTimeout(unlockToastTimerRef.current)
-    mergeSfxTimersRef.current.forEach((timer) => clearTimeout(timer))
-    mergeSfxTimersRef.current = []
-  }, [])
+    clearMergeSfxTimers()
+  }, [clearMergeSfxTimers])
 
   useEffect(() => {
     if (!canvasReady || !canvasRef.current || !ctxRef.current) return undefined
     let cancelled = false
     const canvas = canvasRef.current as any
     const ctx = ctxRef.current
-    const pixelRatio = cardTaroRef.current?.getSystemInfoSync?.()?.pixelRatio || 1
+    const devicePixelRatio = cardTaroRef.current?.getSystemInfoSync?.()?.pixelRatio
+    const pixelRatio = typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1
     canvas.width = LOGICAL_WIDTH * pixelRatio
     canvas.height = LOGICAL_HEIGHT * pixelRatio
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
@@ -243,10 +333,14 @@ export default function IndexPage() {
       const readySprites = sprites.every(Boolean) ? sprites : null
       backgroundRef.current = background
       spriteRef.current = readySprites
-      drawGame(ctx, gameRef.current, readySprites, background)
+      paintGame()
     })
     const loop = (timestamp = 0) => {
       if (hiddenRef.current) return
+      if (restartConfirmOpenRef.current) {
+        scheduleNextFrame(loop)
+        return
+      }
       const previous = lastFrameRef.current || timestamp
       const delta = Math.min(32, timestamp - previous || 16)
       lastFrameRef.current = timestamp
@@ -257,7 +351,7 @@ export default function IndexPage() {
         lastSfxMergeRef.current = activeGame.merges
         playMergeSfx(mergeCount, activeGame.mergeLevel)
       }
-      drawGame(ctx, gameRef.current, spriteRef.current, backgroundRef.current)
+      paintGame()
       if (timestamp - lastUiRef.current > 90 || gameRef.current.status === 'gameover') {
         lastUiRef.current = timestamp
         refreshUi()
@@ -265,10 +359,10 @@ export default function IndexPage() {
       scheduleNextFrame(loop)
     }
     loopRef.current = () => loop(0)
-    drawGame(ctx, gameRef.current, null, backgroundRef.current)
+    paintGame()
     scheduleNextFrame(loop)
     return () => { cancelled = true; loopRef.current = null; cancelScheduledFrame() }
-  }, [cancelScheduledFrame, canvasReady, canvasRef, ctxRef, playMergeSfx, refreshUi, scheduleNextFrame])
+  }, [cancelScheduledFrame, canvasReady, canvasRef, ctxRef, paintGame, playMergeSfx, refreshUi, scheduleNextFrame])
 
   const isNewRecord = ui.status === 'gameover' && ui.score > startHighScoreRef.current && ui.score > 0
   const showRestartTrigger = ui.status === 'playing' && ui.totalDrops > 0
@@ -297,51 +391,18 @@ export default function IndexPage() {
             <Text key={ui.score} className={`card-game-score-value${String(ui.score).length >= 6 ? ' is-long' : ''}`}>{ui.score}</Text>
             <Text className={`card-game-score-best${String(highScore).length >= 6 ? ' is-long' : ''}`}>最高 {highScore}</Text>
           </View>
+          <View className="card-game-fullscreen" onClick={openLandingPage}>
+            <Image className="card-game-fullscreen-icon" src={fullscreenIconSrc} mode="aspectFit" />
+          </View>
         </View>
         <View className="card-game-stage" __lynx_timing_flag="__lynx_timing_actual_fmp">
           <Canvas id={CANVAS_ID} type="2d" className="card-game-canvas" onClick={handleCanvasClick} />
           {ui.status === 'ready' && ui.totalDrops === 0 && !canvasInitFailed ? (
             <View className="card-game-start-hint" onClick={handleCanvasClick}>
-              <View className="card-game-start-hint-badge"><Text>↔</Text></View>
+              <View className="card-game-start-hint-badge"><Text>投</Text></View>
               <View className="card-game-start-hint-copy">
-                <Text className="card-game-start-hint-title">✧ 准备投放 ✧</Text>
+                <Text className="card-game-start-hint-title">准备投放</Text>
                 <Text className="card-game-start-hint-detail">点击落点 · 立即投放</Text>
-              </View>
-            </View>
-          ) : null}
-          {restartConfirmOpen && ui.status === 'playing' ? (
-            <View className="card-game-restart-confirm" onClick={cancelRestart}>
-              <View className="card-game-restart-confirm-card" onClick={(event) => event.stopPropagation()}>
-                <View className="card-game-restart-confirm-hero">
-                  <View className="card-game-restart-confirm-avatar">
-                    <Image className="card-game-restart-confirm-avatar-img" src={FAT_FISH_LEVEL_URLS[0]} mode="aspectFit" />
-                    <View className="card-game-restart-confirm-avatar-badge"><Text>↻</Text></View>
-                  </View>
-                </View>
-                <View className="card-game-restart-confirm-kicker">
-                  <View className="card-game-restart-confirm-kicker-dot" />
-                  <Text>重新挑战</Text>
-                </View>
-                <Text className="card-game-restart-confirm-title">要重开本局吗？</Text>
-                <Text className="card-game-restart-confirm-detail">当前进度、分数和 Combo 都会清空</Text>
-                <View className="card-game-restart-confirm-record">
-                  <View className="card-game-restart-confirm-record-cell">
-                    <Text className="card-game-restart-confirm-record-label">本局分数</Text>
-                    <Text className="card-game-restart-confirm-record-value is-score">{ui.score}</Text>
-                  </View>
-                  <View className="card-game-restart-confirm-record-divider" />
-                  <View className="card-game-restart-confirm-record-cell">
-                    <Text className="card-game-restart-confirm-record-label">最高 Combo</Text>
-                    <Text className="card-game-restart-confirm-record-value">{ui.maxCombo > 0 ? `×${ui.maxCombo}` : '—'}</Text>
-                  </View>
-                </View>
-                <View className="card-game-restart-confirm-actions">
-                  <View className="card-game-restart-confirm-cancel" onClick={cancelRestart}><Text>继续游戏</Text></View>
-                  <View className="card-game-restart-confirm-submit" onClick={restart}>
-                    <Text className="card-game-restart-confirm-submit-icon">↻</Text>
-                    <Text>重开本局</Text>
-                  </View>
-                </View>
               </View>
             </View>
           ) : null}
@@ -356,7 +417,7 @@ export default function IndexPage() {
           ) : null}
           {ui.status === 'playing' && ui.inDanger ? (
             <View className={`card-game-danger-meter${dangerCritical ? ' is-critical' : ''}`}>
-              <Text className="card-game-danger-meter-text">{'危险！(>_<)'}</Text>
+              <Text className="card-game-danger-meter-text">危险！</Text>
               <View className="card-game-danger-meter-track">
                 <View className="card-game-danger-meter-fill" style={{ width: `${dangerLeftPct}%` }} />
               </View>
@@ -365,76 +426,76 @@ export default function IndexPage() {
           {unlockToast && ui.status === 'playing' ? <View className="card-game-unlock-toast"><Text>{`新图鉴解锁 · ${unlockToast}`}</Text></View> : null}
           {canvasInitFailed ? (
             <View className="card-game-error">
-              <View className="card-game-error-badge"><Text>(・_・;)</Text></View>
+              <View className="card-game-error-badge"><Text>!</Text></View>
               <Text className="card-game-error-title">成长场暂时没有准备好</Text>
               <Text className="card-game-error-small">请重新进入卡片再试一次</Text>
             </View>
           ) : null}
-          {ui.goalPromptVisible ? (
-            <View className="card-game-goal-layer">
-              <View className="card-game-goal">
-                <View className="card-game-goal-avatar">
-                  <Image className="card-game-goal-avatar-img" src={FAT_FISH_LEVEL_URLS[MAX_LEVEL]} mode="aspectFit" />
-                </View>
-                <View className="card-game-goal-badge"><Text>LV.10 · 最高等级达成</Text></View>
-                <Text className="card-game-goal-title">海神大肥鱼诞生</Text>
-                <Text className="card-game-goal-detail">本局可以继续挑战更高分</Text>
-                <View className="card-game-goal-score-wrap">
-                  <Text className="card-game-goal-score">{ui.score}</Text>
-                  <Text className="card-game-goal-score-unit">分</Text>
-                </View>
-                <View className="card-game-goal-actions">
-                  <View className="card-game-goal-finish" onClick={handleGoalFinish}><Text>结束</Text></View>
-                  <View className="card-game-goal-continue" onClick={handleGoalContinue}><Text>继续挑战</Text></View>
-                </View>
-              </View>
-            </View>
-          ) : null}
-          {ui.status === 'gameover' ? (
-            <View className="card-game-result-layer">
-              <View className="card-game-result">
-                <View className="card-game-result-head">
-                  <View className="card-game-result-badge"><Text>本局结算</Text></View>
-                  {isNewRecord ? <View className="card-game-result-record"><Text>新纪录</Text></View> : null}
-                </View>
-                <Text className="card-game-result-label">
-                  {isNewRecord ? '太棒啦 (≧▽≦)' : ui.gameOverReason === 'manual' ? '主动结束 (・ω・)' : '成长场满了 (・ω・)'}
-                </Text>
-                <View className="card-game-result-score-wrap">
-                  <Text className="card-game-result-score">{ui.score}</Text>
-                  <Text className="card-game-result-score-unit">分</Text>
-                </View>
-                <View className="card-game-result-stats">
-                  <View className="card-game-result-stat">
-                    <Text className="card-game-result-stat-label">最高等级</Text>
-                    <Text className="card-game-result-stat-value">{fishName(ui.maxLevel)}</Text>
-                  </View>
-                  <View className="card-game-result-stat">
-                    <Text className="card-game-result-stat-label">最高 Combo</Text>
-                    <Text className="card-game-result-stat-value">×{ui.maxCombo}</Text>
-                  </View>
-                  <View className="card-game-result-stat">
-                    <Text className="card-game-result-stat-label">合成 / 投放</Text>
-                    <Text className="card-game-result-stat-value">{ui.merges} / {ui.totalDrops}</Text>
-                  </View>
-                  <View className="card-game-result-stat">
-                    <Text className="card-game-result-stat-label">本局时长</Text>
-                    <Text className="card-game-result-stat-value">{formatDuration(ui.timeMs)}</Text>
-                  </View>
-                </View>
-                <Text className="card-game-result-detail">基础分 {ui.mergeScore} · Combo 奖励 {ui.comboBonus}</Text>
-                <View className={`card-game-result-best${isNewRecord ? ' is-record' : ''}`}><Text>{resultBestText}</Text></View>
-                <View className="card-game-result-actions">
-                  <View className="card-game-result-gallery" onClick={openGallery}><Text>图鉴</Text></View>
-                  <View className="card-game-restart" onClick={restart}>
-                    <Text className="card-game-restart-icon">↻</Text>
-                    <Text>再来一局</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          ) : null}
         </View>
+        {ui.goalPromptVisible ? (
+          <View className="card-game-goal-layer">
+            <View className="card-game-goal">
+              <View className="card-game-goal-avatar">
+                <Image className="card-game-goal-avatar-img" src={FAT_FISH_LEVEL_URLS[MAX_LEVEL]} mode="aspectFit" />
+              </View>
+              <View className="card-game-goal-badge"><Text>LV.10 · 最高等级达成</Text></View>
+              <Text className="card-game-goal-title">海神大肥鱼诞生</Text>
+              <Text className="card-game-goal-detail">本局可以继续挑战更高分</Text>
+              <View className="card-game-goal-score-wrap">
+                <Text className="card-game-goal-score">{ui.score}</Text>
+                <Text className="card-game-goal-score-unit">分</Text>
+              </View>
+              <View className="card-game-goal-actions">
+                <View className="card-game-goal-finish" onClick={handleGoalFinish}><Text>结束</Text></View>
+                <View className="card-game-goal-continue" onClick={handleGoalContinue}><Text>继续挑战</Text></View>
+              </View>
+            </View>
+          </View>
+        ) : null}
+        {ui.status === 'gameover' ? (
+          <View className="card-game-result-layer">
+            <View className="card-game-result">
+              <View className="card-game-result-head">
+                <View className="card-game-result-badge"><Text>本局结算</Text></View>
+                {isNewRecord ? <View className="card-game-result-record"><Text>新纪录</Text></View> : null}
+              </View>
+              <Text className="card-game-result-label">
+                {isNewRecord ? '太棒啦' : ui.gameOverReason === 'manual' ? '主动结束' : '成长场满了'}
+              </Text>
+              <View className="card-game-result-score-wrap">
+                <Text className="card-game-result-score">{ui.score}</Text>
+                <Text className="card-game-result-score-unit">分</Text>
+              </View>
+              <View className="card-game-result-stats">
+                <View className="card-game-result-stat">
+                  <Text className="card-game-result-stat-label">最高等级</Text>
+                  <Text className="card-game-result-stat-value">{fishName(ui.maxLevel)}</Text>
+                </View>
+                <View className="card-game-result-stat">
+                  <Text className="card-game-result-stat-label">最高 Combo</Text>
+                  <Text className="card-game-result-stat-value">×{ui.maxCombo}</Text>
+                </View>
+                <View className="card-game-result-stat">
+                  <Text className="card-game-result-stat-label">合成 / 投放</Text>
+                  <Text className="card-game-result-stat-value">{ui.merges} / {ui.totalDrops}</Text>
+                </View>
+                <View className="card-game-result-stat">
+                  <Text className="card-game-result-stat-label">本局时长</Text>
+                  <Text className="card-game-result-stat-value">{formatDuration(ui.timeMs)}</Text>
+                </View>
+              </View>
+              <Text className="card-game-result-detail">基础分 {ui.mergeScore} · Combo 奖励 {ui.comboBonus}</Text>
+              <View className={`card-game-result-best${isNewRecord ? ' is-record' : ''}`}><Text>{resultBestText}</Text></View>
+              <View className="card-game-result-actions">
+                <View className="card-game-result-gallery" onClick={openGallery}><Text>图鉴</Text></View>
+                <View className="card-game-restart" onClick={restart}>
+                  <Image className="card-game-restart-icon" src={restartIconLightSrc} mode="aspectFit" />
+                  <Text>再来一局</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        ) : null}
         <View className="card-game-bottomline">
           <View className="card-game-queue-card">
             <View className="card-game-queue-item">
@@ -460,7 +521,7 @@ export default function IndexPage() {
           </View>
           {showRestartTrigger ? (
             <View className="card-game-restart-trigger" onClick={requestRestart}>
-              <Text className="card-game-restart-trigger-icon">↻</Text>
+              <Image className="card-game-restart-trigger-icon" src={restartIconSrc} mode="aspectFit" />
               <Text>重开</Text>
             </View>
           ) : null}
@@ -470,6 +531,44 @@ export default function IndexPage() {
             <Text>图鉴</Text>
           </View>
         </View>
+        {restartConfirmOpen && ui.status === 'playing' ? (
+          <View className="card-game-restart-confirm" onClick={cancelRestart}>
+            <View className="card-game-restart-confirm-card" onClick={(event) => event.stopPropagation()}>
+              <View className="card-game-restart-confirm-hero">
+                <View className="card-game-restart-confirm-avatar">
+                  <Image className="card-game-restart-confirm-avatar-img" src={FAT_FISH_LEVEL_URLS[0]} mode="aspectFit" />
+                  <View className="card-game-restart-confirm-avatar-badge">
+                    <Image className="card-game-restart-confirm-avatar-badge-icon" src={restartIconLightSrc} mode="aspectFit" />
+                  </View>
+                </View>
+              </View>
+              <View className="card-game-restart-confirm-kicker">
+                <View className="card-game-restart-confirm-kicker-dot" />
+                <Text>重新挑战</Text>
+              </View>
+              <Text className="card-game-restart-confirm-title">要重开本局吗？</Text>
+              <Text className="card-game-restart-confirm-detail">当前进度、分数和 Combo 都会清空</Text>
+              <View className="card-game-restart-confirm-record">
+                <View className="card-game-restart-confirm-record-cell">
+                  <Text className="card-game-restart-confirm-record-label">本局分数</Text>
+                  <Text className="card-game-restart-confirm-record-value is-score">{ui.score}</Text>
+                </View>
+                <View className="card-game-restart-confirm-record-divider" />
+                <View className="card-game-restart-confirm-record-cell">
+                  <Text className="card-game-restart-confirm-record-label">最高 Combo</Text>
+                  <Text className="card-game-restart-confirm-record-value">{ui.maxCombo > 0 ? `×${ui.maxCombo}` : '0'}</Text>
+                </View>
+              </View>
+              <View className="card-game-restart-confirm-actions">
+                <View className="card-game-restart-confirm-cancel" onClick={cancelRestart}><Text>继续游戏</Text></View>
+                <View className="card-game-restart-confirm-submit" onClick={restart}>
+                  <Image className="card-game-restart-confirm-submit-icon" src={restartIconLightSrc} mode="aspectFit" />
+                  <Text>重开本局</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        ) : null}
         {galleryOpen ? (
           <View className="card-gallery-overlay">
             <View className="card-gallery-backdrop" onClick={closeGallery} />

@@ -2904,3 +2904,311 @@ page {
   flex: 0 0 auto;
   width: 100%;
 }
+
+/* ---------- 可读性收紧：保持原画风，仅放大过小字号、加深对比度并补回 PNG 图标 ---------- */
+.fish-subtitle-pill {
+  width: auto;
+  min-width: 178px;
+  height: 21px;
+  padding: 0 10px;
+  gap: 5px;
+}
+
+.fish-subtitle-dot {
+  left: 0;
+}
+
+.fish-subtitle {
+  left: 0;
+  color: #395a77;
+  font-size: 10px;
+  line-height: 21px;
+  height: 21px;
+}
+
+.fish-score-label {
+  color: #395a77;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.fish-score-value {
+  color: #b85f1c;
+  font-size: 24px;
+  line-height: 25px;
+}
+
+.fish-score-value.is-long {
+  font-size: 16px;
+}
+
+.fish-best-value {
+  width: 74px;
+  height: 16px;
+  color: #395a77;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.fish-start-hint-badge {
+  color: #1f4b7f;
+  font-size: 14px;
+}
+
+.fish-start-hint-title {
+  color: #173b67;
+  font-size: 12px;
+}
+
+.fish-start-hint-detail {
+  color: #395a77;
+  font-size: 10px;
+}
+
+.fish-pause-trigger,
+.fish-restart-trigger,
+.fish-gallery-button {
+  color: #1f4b7f;
+  font-size: 10px;
+}
+
+.fish-pause-trigger-icon {
+  font-size: 15px;
+}
+
+.fish-restart-trigger-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  font-size: 0;
+  line-height: 0;
+}
+
+.fish-gallery-new {
+  color: #4a150c;
+  font-size: 9px;
+}
+
+.fish-next-label,
+.fish-current-label {
+  height: 12px;
+  color: #3f5f7f;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.fish-next-name,
+.fish-current-value {
+  height: 14px;
+  color: #173b67;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.fish-next-level {
+  width: 38px;
+  height: 14px;
+  color: #1f4b7f;
+  background: rgba(111, 200, 230, 0.34);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.fish-danger-meter-text {
+  color: #c2412d;
+  font-size: 10px;
+}
+
+.fish-unlock-toast {
+  width: auto;
+  min-width: 162px;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 10px;
+}
+
+.fish-pause-card-title {
+  color: #173b67;
+  font-size: 18px;
+}
+
+.fish-goal-badge {
+  width: auto;
+  padding: 0 12px;
+  color: #5d3c08;
+  font-size: 10px;
+}
+
+.fish-goal-detail {
+  color: #395a77;
+  font-size: 11px;
+}
+
+.fish-goal-score-unit {
+  color: #8a5a14;
+  font-size: 10px;
+}
+
+.fish-result-badge {
+  width: 82px;
+  height: 22px;
+  color: #fffaf0;
+  font-size: 10px;
+}
+
+.fish-result-record {
+  color: #5d3c08;
+  font-size: 10px;
+}
+
+.fish-result-overline {
+  color: #a25a1a;
+  font-size: 11px;
+}
+
+.fish-result-score-unit {
+  color: #8a5a14;
+  font-size: 10px;
+}
+
+.fish-result-stat-label {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fish-result-stat-value {
+  font-size: 12px;
+}
+
+.fish-result-detail {
+  color: #395a77;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.fish-result-best {
+  width: auto;
+  min-width: 196px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 12px;
+  color: #1f4b7f;
+  font-size: 10px;
+}
+
+.fish-result-best.is-record {
+  color: #5d3c08;
+}
+
+.fish-result-restart-icon {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  font-size: 0;
+  line-height: 0;
+}
+
+.fish-restart-confirm-kicker {
+  color: #8f5216;
+  font-size: 10px;
+}
+
+.fish-restart-confirm-detail {
+  color: #395a77;
+  font-size: 12px;
+}
+
+.fish-restart-confirm-record-label {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fish-restart-confirm-submit-icon {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  font-size: 0;
+  line-height: 0;
+}
+
+.fish-restart-confirm-avatar-badge-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.fish-canvas-error-badge {
+  font-size: 13px;
+}
+
+.fish-canvas-error-small {
+  color: #395a77;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-title {
+  font-size: 18px;
+}
+
+.fat-fish-gallery-progress {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-close {
+  font-size: 12px;
+}
+
+.fat-fish-gallery-lock {
+  color: #3f5f7f;
+  font-size: 11px;
+}
+
+.fat-fish-gallery-badge {
+  width: 32px;
+  height: 15px;
+  color: #4a150c;
+  font-size: 9px;
+  line-height: 15px;
+}
+
+.fat-fish-gallery-level {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-name {
+  color: #173b67;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-level,
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-name {
+  color: #46627f;
+}
+
+.fat-fish-gallery-detail-lock {
+  color: #3f5f7f;
+  font-size: 12px;
+}
+
+.fat-fish-gallery-detail-meta {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-detail-status {
+  width: 112px;
+  height: 22px;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-detail-status.is-locked {
+  color: #5d3c08;
+}
+
+.fat-fish-gallery-detail-close {
+  font-size: 10px;
+}

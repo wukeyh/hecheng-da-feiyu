@@ -25,12 +25,12 @@ export function FatFishGallery({ maxLevel, onClose }: FatFishGalleryProps) {
           <Text className="fat-fish-gallery-title">鲸鱼娘图鉴</Text>
           <Text className={`fat-fish-gallery-progress${allUnlocked ? ' is-complete' : ''}`}>
             {remainingCount > 0
-              ? `已解锁 ${unlockedCount}/${FISH_LEVELS.length} · 还差 ${remainingCount} 位 (・ω・)`
-              : `已解锁 ${unlockedCount}/${FISH_LEVELS.length} ☆ 全部收集`}
+              ? `已解锁 ${unlockedCount}/${FISH_LEVELS.length} · 还差 ${remainingCount} 位`
+              : `已解锁 ${unlockedCount}/${FISH_LEVELS.length} · 全部收集`}
           </Text>
         </View>
         {onClose ? (
-          <View className="fat-fish-gallery-close" onClick={onClose}><Text>✕</Text></View>
+          <View className="fat-fish-gallery-close" onClick={onClose}><Text>×</Text></View>
         ) : null}
       </View>
       <View className={`fat-fish-gallery-bar${allUnlocked ? ' is-complete' : ''}`}>
@@ -55,7 +55,7 @@ export function FatFishGallery({ maxLevel, onClose }: FatFishGalleryProps) {
                         src={FAT_FISH_LEVEL_URLS[index] as any}
                         mode="aspectFit"
                       />
-                      {!unlocked ? <View className="fat-fish-gallery-lock"><Text>?</Text></View> : null}
+                      {!unlocked ? <View className="fat-fish-gallery-lock"><Text>未</Text></View> : null}
                     </View>
                     <Text className="fat-fish-gallery-level">LV.{index + 1}</Text>
                     <Text className="fat-fish-gallery-name">{unlocked ? level.name : '未解锁'}</Text>
@@ -70,17 +70,17 @@ export function FatFishGallery({ maxLevel, onClose }: FatFishGalleryProps) {
         <View className="fat-fish-gallery-detail">
           <View className="fat-fish-gallery-detail-backdrop" onClick={() => setSelectedIndex(null)} />
           <View className="fat-fish-gallery-detail-card">
-            <View className="fat-fish-gallery-detail-close" onClick={() => setSelectedIndex(null)}><Text>✕</Text></View>
+            <View className="fat-fish-gallery-detail-close" onClick={() => setSelectedIndex(null)}><Text>×</Text></View>
             <View className="fat-fish-gallery-detail-avatar">
               <Image
                 className="fat-fish-gallery-detail-image"
                 src={FAT_FISH_LEVEL_URLS[selectedIndex] as any}
                 mode="aspectFit"
               />
-              {!selectedUnlocked ? <View className="fat-fish-gallery-detail-lock"><Text>?</Text></View> : null}
+              {!selectedUnlocked ? <View className="fat-fish-gallery-detail-lock"><Text>未</Text></View> : null}
             </View>
             <View className="fat-fish-gallery-detail-copy">
-              <Text className="fat-fish-gallery-detail-name">{selectedUnlocked ? selectedLevel.name : '???'}</Text>
+              <Text className="fat-fish-gallery-detail-name">{selectedUnlocked ? selectedLevel.name : '未解锁'}</Text>
               <Text className="fat-fish-gallery-detail-meta">
                 {selectedUnlocked ? `LV.${selectedIndex + 1} · 基础分 ${selectedLevel.score}` : `LV.${selectedIndex + 1} · 尚未解锁`}
               </Text>

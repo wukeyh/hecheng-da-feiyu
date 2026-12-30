@@ -2590,3 +2590,585 @@
   padding: 9px 10px 10px;
   transform: none;
 }
+
+/* ---------- 卡面右上角全屏入口：珍珠玻璃按钮 + 分数块左移避让，点击进入落地页 ---------- */
+.card-game-topline {
+  position: relative;
+  padding-right: 26px;
+}
+
+.card-game-fullscreen {
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  background-color: #f4fcfc;
+  background-image: linear-gradient(180deg, #fcfefe 0%, #dff4f6 100%);
+  box-shadow:
+    inset 0 0 0 1px #f2d490,
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 5px rgba(9, 60, 86, 0.22);
+}
+
+.card-game-fullscreen-icon {
+  display: block;
+  width: 27px;
+  height: 27px;
+}
+
+/* ---------- 侧边栏 300 槽高 / Feed 436 槽高自适应：保持原画风，仅收紧布局并提升文字可读性 ---------- */
+.card-game-root {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.card-game-topline {
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 8px;
+  padding: 0 26px 4px 10px;
+}
+
+.card-game-title {
+  font-size: 19px;
+  line-height: 1.05;
+}
+
+.card-game-subtitle-pill {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  height: 19px;
+  padding: 0 8px;
+  margin-top: 2px;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.card-game-subtitle-dot {
+  left: 0;
+  flex: 0 0 4px;
+}
+
+.card-game-subtitle {
+  left: 0;
+  height: 19px;
+  color: #395a77;
+  font-size: 10px;
+  line-height: 19px;
+  white-space: nowrap;
+}
+
+.card-game-score {
+  width: 90px;
+  height: 50px;
+  padding: 2px 4px;
+  gap: 1px;
+}
+
+.card-game-score-label {
+  display: block;
+  flex: 0 0 auto;
+  height: 12px;
+  color: #395a77;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.card-game-score-value {
+  display: block;
+  flex: 0 0 auto;
+  height: 20px;
+  margin-top: 0;
+  font-size: 19px;
+  line-height: 20px;
+  overflow: hidden;
+}
+
+.card-game-score-value.is-long {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.card-game-score-best {
+  display: block;
+  flex: 0 0 auto;
+  width: 68px;
+  height: 12px;
+  margin-top: 0;
+  color: #395a77;
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.card-game-score-best.is-long {
+  font-size: 9px;
+}
+
+/* 开始提示 */
+.card-game-start-hint {
+  width: auto;
+  min-width: 148px;
+  height: 40px;
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.card-game-start-hint-badge {
+  color: #1f4b7f;
+  font-size: 12px;
+}
+
+.card-game-start-hint-title {
+  color: #173b67;
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.card-game-start-hint-detail {
+  color: #395a77;
+  font-size: 10px;
+  line-height: 13px;
+}
+
+/* 局内反馈与计时胶囊 */
+.card-game-effect {
+  font-size: 11px;
+}
+
+.card-game-combo-meter {
+  width: 92px;
+  height: 24px;
+}
+
+.card-game-combo-meter-text {
+  font-size: 10px;
+}
+
+.card-game-danger-meter {
+  top: 32px;
+  width: 78px;
+  height: 28px;
+}
+
+.card-game-danger-meter-text {
+  font-size: 10px;
+}
+
+.card-game-unlock-toast {
+  width: auto;
+  min-width: 132px;
+  height: 22px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+
+/* 底栏队列与操作 */
+.card-game-bottomline {
+  padding: 4px 4px 0;
+  gap: 6px;
+}
+
+.card-game-queue-card {
+  height: 44px;
+}
+
+.card-game-next-label,
+.card-game-current-label {
+  height: 11px;
+  color: #3f5f7f;
+  font-size: 10px;
+  line-height: 11px;
+}
+
+.card-game-next-name,
+.card-game-current-name {
+  height: 13px;
+  color: #173b67;
+  font-size: 11px;
+  line-height: 13px;
+}
+
+.card-game-next-level {
+  width: 34px;
+  height: 13px;
+  color: #1f4b7f;
+  background: rgba(111, 200, 230, 0.34);
+  font-size: 10px;
+  line-height: 13px;
+}
+
+.card-game-restart-trigger,
+.card-game-gallery {
+  height: 44px;
+  color: #1f4b7f;
+  font-size: 10px;
+}
+
+.card-game-restart-trigger {
+  gap: 1px;
+}
+
+.card-game-restart-trigger-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  font-size: 0;
+  line-height: 0;
+}
+
+.card-game-gallery-new {
+  width: 14px;
+  height: 14px;
+  color: #4a150c;
+  font-size: 9px;
+}
+
+/* 重开确认弹窗 */
+.card-game-restart-confirm-card {
+  padding: 12px 14px;
+  max-height: calc(100% - 16px);
+}
+
+.card-game-restart-confirm-kicker {
+  height: 18px;
+  color: #8f5216;
+  font-size: 10px;
+}
+
+.card-game-restart-confirm-title {
+  font-size: 16px;
+}
+
+.card-game-restart-confirm-detail {
+  color: #395a77;
+  font-size: 10px;
+}
+
+.card-game-restart-confirm-record {
+  height: 40px;
+  margin-top: 6px;
+}
+
+.card-game-restart-confirm-record-label {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.card-game-restart-confirm-record-value {
+  font-size: 14px;
+}
+
+.card-game-restart-confirm-actions {
+  height: 32px;
+  margin-top: 8px;
+}
+
+.card-game-restart-confirm-cancel,
+.card-game-restart-confirm-submit {
+  height: 32px;
+  font-size: 11px;
+}
+
+/* LV.10 达成面板：挂到整卡层级，300 槽高也完整显示 */
+.card-game-goal-layer {
+  padding: 12px 16px;
+}
+
+.card-game-goal {
+  padding: 10px 12px;
+  gap: 4px;
+  max-height: 100%;
+}
+
+.card-game-goal-avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.card-game-goal-avatar-img {
+  width: 36px;
+  height: 36px;
+}
+
+.card-game-goal-badge {
+  width: auto;
+  height: 18px;
+  padding: 0 10px;
+  color: #5d3c08;
+  font-size: 10px;
+}
+
+.card-game-goal-title {
+  font-size: 17px;
+}
+
+.card-game-goal-detail {
+  color: #395a77;
+  font-size: 10px;
+}
+
+.card-game-goal-score-wrap {
+  width: 118px;
+  height: 34px;
+}
+
+.card-game-goal-score {
+  color: #b85f1c;
+  font-size: 24px;
+}
+
+.card-game-goal-score-unit {
+  color: #8a5a14;
+  font-size: 10px;
+}
+
+.card-game-goal-actions {
+  height: 30px;
+}
+
+.card-game-goal-continue,
+.card-game-goal-finish {
+  height: 30px;
+  font-size: 11px;
+}
+
+/* 结算面板：挂到整卡层级，300 槽高也完整显示 */
+.card-game-result-layer {
+  padding: 8px;
+}
+
+.card-game-result {
+  max-height: 100%;
+  padding: 8px 10px;
+  gap: 4px;
+}
+
+.card-game-result-head {
+  height: 18px;
+}
+
+.card-game-result-badge {
+  width: 66px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.card-game-result-record {
+  width: 48px;
+  height: 18px;
+  color: #5d3c08;
+  font-size: 10px;
+}
+
+.card-game-result-label {
+  color: #a25a1a;
+  font-size: 11px;
+  letter-spacing: 0.3px;
+}
+
+.card-game-result-score {
+  color: #b85f1c;
+  font-size: 25px;
+}
+
+.card-game-result-score-unit {
+  color: #8a5a14;
+  font-size: 10px;
+}
+
+.card-game-result-stat {
+  height: 30px;
+}
+
+.card-game-result-stat-label {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.card-game-result-stat-value {
+  color: #173b67;
+  font-size: 11px;
+}
+
+.card-game-result-detail {
+  color: #395a77;
+  font-size: 10px;
+}
+
+.card-game-result-best {
+  width: auto;
+  max-width: 100%;
+  height: 17px;
+  padding: 0 10px;
+  color: #1f4b7f;
+  font-size: 10px;
+}
+
+.card-game-result-best.is-record {
+  color: #5d3c08;
+}
+
+.card-game-result-actions {
+  height: 32px;
+}
+
+.card-game-result-gallery {
+  height: 32px;
+  font-size: 11px;
+}
+
+.card-game-restart {
+  height: 32px;
+  font-size: 11px;
+}
+
+.card-game-restart-icon {
+  display: block;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  font-size: 0;
+  line-height: 0;
+}
+
+.card-game-restart-confirm-submit-icon {
+  display: block;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  font-size: 0;
+  line-height: 0;
+}
+
+.card-game-restart-confirm-avatar-badge-icon {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+/* 图鉴面板：去掉固定 288 高度，300 槽高下三行完整显示 */
+.card-gallery-sheet {
+  height: auto;
+  max-height: calc(100% - 12px);
+  padding: 6px 10px;
+}
+
+.fat-fish-gallery {
+  height: auto;
+  gap: 4px;
+}
+
+.fat-fish-gallery-head {
+  height: 22px;
+}
+
+.fat-fish-gallery-title {
+  font-size: 15px;
+}
+
+.fat-fish-gallery-progress {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-close {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.fat-fish-gallery-list,
+.fat-fish-gallery-row {
+  gap: 5px;
+}
+
+.fat-fish-gallery-item {
+  height: 58px;
+  gap: 1px;
+  border-radius: 12px;
+}
+
+.fat-fish-gallery-sprite,
+.fat-fish-gallery-image {
+  width: 30px;
+  height: 30px;
+}
+
+.fat-fish-gallery-lock {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-badge {
+  top: 3px;
+  right: 3px;
+  width: 26px;
+  height: 13px;
+  color: #4a150c;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.fat-fish-gallery-level {
+  color: #3f5f7f;
+  font-size: 9.5px;
+}
+
+.fat-fish-gallery-name {
+  color: #173b67;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-level,
+.fat-fish-gallery-item.is-locked .fat-fish-gallery-name {
+  color: #46627f;
+}
+
+.fat-fish-gallery-detail-lock {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-detail-meta {
+  color: #3f5f7f;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-detail-status {
+  width: 90px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.fat-fish-gallery-detail-status.is-locked {
+  color: #5d3c08;
+}
+
+.fat-fish-gallery-detail-close {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+/* Canvas 失败态 */
+.card-game-error-badge {
+  font-size: 11px;
+}
+
+.card-game-error-title {
+  font-size: 13px;
+}
+
+.card-game-error-small {
+  color: #395a77;
+  font-size: 10px;
+}
+
